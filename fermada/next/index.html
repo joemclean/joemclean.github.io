@@ -6,8 +6,8 @@
   <title>FERMADA</title>
   <meta name="description" content="FERMADA — A reductivist vaporwave orbital 3D on-rails shooter quantized to a procedural 124 BPM house soundtrack." />
   <link rel="icon" href="data:," />
-  <script type="module" crossorigin src="./assets/index-Cn8cKnEh.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CIq3s5GP.css">
+  <script type="module" crossorigin src="./assets/index-5CmvoCCJ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CpYntDce.css">
 </head>
 <body class="text-[#fdf4ff] antialiased">
   <!-- Fullscreen 3D Viewport -->
@@ -201,8 +201,7 @@
   <!-- Mission Accomplished Modal -->
   <div id="victoryOverlay" class="hidden opacity-0 pointer-events-none fixed inset-0 z-30 flex items-center justify-center px-4 bg-[#060014]/80 backdrop-blur-sm transition-opacity duration-300">
     <div style="background-color: rgba(10, 2, 28, 0.94);" class="bg-[#0a021c]/95 backdrop-blur-md border border-[#00f0ff]/65 shadow-[0_0_55px_rgba(0,240,255,0.34)] rounded-2xl px-8 py-7 w-full max-w-md text-center">
-      <div class="text-xs font-bold uppercase tracking-[0.26em] text-[#00f0ff]">MOLECULE NEUTRALIZED</div>
-      <h2 class="mt-1 text-3xl sm:text-4xl font-black italic tracking-[0.06em] text-white drop-shadow-[0_0_18px_rgba(0,240,255,0.65)]">MISSION ACCOMPLISHED</h2>
+      <h2 class="text-3xl sm:text-4xl font-black italic tracking-[0.06em] text-white drop-shadow-[0_0_18px_rgba(0,240,255,0.65)]">MISSION ACCOMPLISHED</h2>
 
       <div class="mt-5 py-3.5 px-4 rounded-xl bg-[#050012]/90 border border-[#00f0ff]/35">
         <div class="text-xs font-bold uppercase tracking-[0.24em] text-[#00f0ff]/85">HITS</div>
@@ -230,7 +229,7 @@
       </h1>
     </div>
 
-    <!-- Bottom Visual Controls Overview & Launch Button -->
+    <!-- Bottom Visual Controls Overview & Level Cards -->
     <div class="w-full max-w-5xl flex flex-col items-center gap-4">
       <div class="bg-[#100224]/75 backdrop-blur-md border border-[#00f0ff]/35 shadow-[0_0_30px_rgba(0,0,0,0.45)] rounded-xl px-4 py-2.5 sm:px-6 sm:py-3 flex flex-wrap md:flex-nowrap items-center justify-center gap-4 sm:gap-5">
         <!-- Pointer Click & Drag -->
@@ -332,15 +331,27 @@
         </div>
       </div>
 
-      <button id="startBtn" type="button" class="px-10 sm:px-14 py-3.5 sm:py-4 rounded-xl bg-gradient-to-r from-[#0077ff] via-[#00c8ff] to-[#00f0ff] hover:brightness-110 active:scale-[0.98] text-[#070018] font-black text-base sm:text-lg uppercase tracking-[0.22em] shadow-[0_0_30px_rgba(0,240,255,0.5)] border border-white/40 transition-all cursor-pointer">
-        LAUNCH FLIGHT
-      </button>
-      <button id="nucleusBtn" type="button" title="All-range prototype: fly into the nucleus and break the chromosomes" class="-mt-2 sm:-mt-3 px-6 py-2 rounded-xl bg-[#100224]/75 border border-[#00f0ff]/40 hover:border-[#00f0ff] hover:bg-[#00f0ff]/10 text-[#aef8ff] font-bold text-xs uppercase tracking-[0.2em] transition-all cursor-pointer">
-        Nucleus · All-range prototype
-      </button>
+      <!-- Levels: three equal launch cards -->
+      <div class="w-full max-w-3xl grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button id="startBtn" type="button" class="group flex flex-col items-center gap-1.5 px-5 py-4 rounded-xl bg-[#100224]/80 backdrop-blur-md border border-[#00f0ff]/45 hover:border-[#00f0ff] hover:bg-[#00f0ff]/10 focus-visible:border-[#00f0ff] shadow-[0_0_22px_rgba(0,240,255,0.18)] hover:shadow-[0_0_30px_rgba(0,240,255,0.45)] active:scale-[0.98] transition-all cursor-pointer text-center">
+          <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-[#00f0ff]/80">Level 1</span>
+          <span class="text-xl font-black italic tracking-[0.08em] whitespace-nowrap text-white drop-shadow-[0_0_12px_rgba(0,240,255,0.55)]">MOLECULE</span>
+          <span class="text-xs leading-snug text-[#d9c4ff]">Fly the corridor on the beat and break the molecule.</span>
+        </button>
+        <button id="nucleusBtn" type="button" class="group flex flex-col items-center gap-1.5 px-5 py-4 rounded-xl bg-[#100224]/80 backdrop-blur-md border border-[#00f0ff]/45 hover:border-[#00f0ff] hover:bg-[#00f0ff]/10 focus-visible:border-[#00f0ff] shadow-[0_0_22px_rgba(0,240,255,0.18)] hover:shadow-[0_0_30px_rgba(0,240,255,0.45)] active:scale-[0.98] transition-all cursor-pointer text-center">
+          <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-[#00f0ff]/80">Level 2</span>
+          <span class="text-xl font-black italic tracking-[0.08em] whitespace-nowrap text-white drop-shadow-[0_0_12px_rgba(0,240,255,0.55)]">NUCLEUS</span>
+          <span class="text-xs leading-snug text-[#d9c4ff]">Fly into the cell in all-range flight and break the chromosomes.</span>
+        </button>
+        <button id="groundBtn" type="button" class="group flex flex-col items-center gap-1.5 px-5 py-4 rounded-xl bg-[#100224]/80 backdrop-blur-md border border-[#00f0ff]/45 hover:border-[#00f0ff] hover:bg-[#00f0ff]/10 focus-visible:border-[#00f0ff] shadow-[0_0_22px_rgba(0,240,255,0.18)] hover:shadow-[0_0_30px_rgba(0,240,255,0.45)] active:scale-[0.98] transition-all cursor-pointer text-center">
+          <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-[#00f0ff]/80">Level 3</span>
+          <span class="text-xl font-black italic tracking-[0.08em] whitespace-nowrap text-white drop-shadow-[0_0_12px_rgba(0,240,255,0.55)]">GROUND ASSAULT</span>
+          <span class="text-xs leading-snug text-[#d9c4ff]">Hold the base against the tanks for five minutes.</span>
+        </button>
+      </div>
 
       <div class="flex items-center justify-center gap-4 text-xs text-[#d9c4ff]">
-        <span>ENTER / SPACE</span>
+        <span>ENTER / SPACE: LEVEL 1</span>
         <span class="opacity-40">|</span>
         <label class="flex items-center gap-2 cursor-pointer hover:text-white">
           <input id="startInvertCheck" type="checkbox" class="accent-[#00f0ff] w-3.5 h-3.5" />
