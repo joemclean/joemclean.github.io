@@ -6,8 +6,8 @@
   <title>FERMADA</title>
   <meta name="description" content="FERMADA — A reductivist vaporwave orbital 3D on-rails shooter quantized to a procedural 124 BPM house soundtrack." />
   <link rel="icon" href="data:," />
-  <script type="module" crossorigin src="./assets/index-CAOiPHgk.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CIq3s5GP.css">
+  <script type="module" crossorigin src="./assets/index-CP47jxLJ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-uaKc7WiH.css">
 </head>
 <body class="text-[#fdf4ff] antialiased">
   <!-- Fullscreen 3D Viewport -->
@@ -19,11 +19,17 @@
   <!-- Minimalist Single-Accent HUD -->
   <div id="hud" class="pointer-events-none fixed inset-0 flex flex-col justify-between p-4 sm:p-6 opacity-0 transition-opacity duration-300">
     <!-- Top Row: Left SHIELDS + Enlarged Bar + LASERS + Tier Icons | Right Top-Aligned HITS -->
-    <div class="flex items-start justify-between gap-4">
+    <div class="flex items-start justify-between gap-2 sm:gap-4">
       <!-- Top-Left Cluster -->
-      <div class="pointer-events-auto flex flex-col items-start">
-        <span id="shieldsLabel" class="text-xs font-bold uppercase tracking-[0.24em] text-[#00f0ff]/80 leading-none">SHIELDS</span>
-        <div id="shieldWrap" class="relative mt-2 w-48 sm:w-60 h-4 bg-[#0d0222]/75 rounded-md overflow-hidden border border-[#00f0ff]/45 shadow-[0_0_14px_rgba(0,240,255,0.18)] transition-all duration-100" title="Shield integrity">
+      <div class="pointer-events-auto flex flex-col items-start gap-2 sm:gap-2.5">
+        <!-- Shields: a tuning-fork ship icon stands in for the label -->
+        <div class="flex items-center gap-2" title="Shields">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#00f0ff]/85" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M5.5 2.5v7a4.5 4.5 0 0 0 9 0v-7" />
+            <path d="M10 14v4" />
+          </svg>
+          <span id="shieldsLabel" class="sr-only">SHIELDS</span>
+        <div id="shieldWrap" class="relative w-[11.5rem] sm:w-60 h-3 sm:h-4 bg-[#0d0222]/75 rounded-md overflow-hidden border border-[#00f0ff]/45 shadow-[0_0_14px_rgba(0,240,255,0.18)] transition-all duration-100" title="Shield integrity">
           <div id="shieldBar" class="h-full bg-gradient-to-r from-[#00b8ff] to-[#00f0ff] shadow-[0_0_14px_rgba(0,240,255,0.75)] transition-all duration-150" style="width: 100%"></div>
           <div class="pointer-events-none absolute inset-0 flex justify-evenly" aria-hidden="true">
             <span class="w-px h-full bg-[#070018]/45"></span>
@@ -32,20 +38,28 @@
           </div>
         </div>
 
-        <span id="lasersLabel" class="mt-3.5 text-xs font-bold uppercase tracking-[0.24em] text-[#00f0ff]/80 leading-none">LASERS</span>
-        <div class="mt-2 flex items-center gap-1.5 bg-[#0d0222]/60 backdrop-blur-md border border-[#00f0ff]/30 rounded-lg p-1" title="Weapon Tier (1 / 2 / 3) + Hyperdrive">
-          <button type="button" data-tier="1" aria-label="Single Laser" class="tier-btn w-9 h-7 rounded flex items-center justify-center transition-all cursor-pointer">
+        </div>
+
+        <!-- Lasers: a beam icon stands in for the label -->
+        <div class="flex items-center gap-2" title="Lasers">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#00f0ff]/85" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M2.5 6h9M2.5 10h13M2.5 14h9" />
+            <circle cx="17" cy="10" r="1.2" fill="currentColor" stroke="none" />
+          </svg>
+          <span id="lasersLabel" class="sr-only">LASERS</span>
+        <div class="flex items-center gap-1 sm:gap-1.5 bg-[#0d0222]/60 backdrop-blur-md border border-[#00f0ff]/30 rounded-lg p-1" title="Weapon Tier (1 / 2 / 3) + Hyperdrive">
+          <button type="button" data-tier="1" aria-label="Single Laser" class="tier-btn w-7 h-6 sm:w-9 sm:h-7 rounded flex items-center justify-center transition-all cursor-pointer">
             <svg width="20" height="18" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true">
               <rect x="7.5" y="2" width="3" height="12" rx="1.5" />
             </svg>
           </button>
-          <button type="button" data-tier="2" aria-label="Twin Laser" class="tier-btn w-9 h-7 rounded flex items-center justify-center transition-all cursor-pointer">
+          <button type="button" data-tier="2" aria-label="Twin Laser" class="tier-btn w-7 h-6 sm:w-9 sm:h-7 rounded flex items-center justify-center transition-all cursor-pointer">
             <svg width="20" height="18" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true">
               <rect x="4" y="2" width="2.8" height="12" rx="1.4" />
               <rect x="11.2" y="2" width="2.8" height="12" rx="1.4" />
             </svg>
           </button>
-          <button type="button" data-tier="3" aria-label="Hyper Triple Laser" class="tier-btn w-9 h-7 rounded flex items-center justify-center transition-all cursor-pointer">
+          <button type="button" data-tier="3" aria-label="Hyper Triple Laser" class="tier-btn w-7 h-6 sm:w-9 sm:h-7 rounded flex items-center justify-center transition-all cursor-pointer">
             <svg width="20" height="18" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true">
               <rect x="2.2" y="3.5" width="2.6" height="10.5" rx="1.3" />
               <rect x="7.5" y="1" width="3" height="14" rx="1.5" />
@@ -53,38 +67,42 @@
             </svg>
           </button>
           <div class="w-px h-5 bg-[#00f0ff]/25 mx-0.5" aria-hidden="true"></div>
-          <div id="overdriveIndicator" title="Hyperdrive Beam (collect ring at Tier 3)" aria-label="Hyperdrive Beam" class="relative overflow-hidden h-7 px-2.5 rounded flex items-center gap-1.5 text-[#00f0ff]/35 border border-transparent transition-all select-none">
+          <div id="overdriveIndicator" title="Hyperdrive Beam (collect ring at Tier 3)" aria-label="Hyperdrive Beam" class="relative overflow-hidden h-6 sm:h-7 px-1.5 sm:px-2.5 rounded flex items-center gap-1.5 text-[#00f0ff]/35 border border-transparent transition-all select-none">
             <div id="overdriveBarFill" class="pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-[#00c8ff] via-[#00f0ff] to-[#ffffff] opacity-0 transition-[width] duration-75" style="width: 0%"></div>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" class="relative z-10">
               <path d="M9.5 1L3.5 9H8L6.5 15L12.5 7H8L9.5 1Z" />
             </svg>
-            <span class="relative z-10 text-xs font-black tracking-[0.14em] uppercase leading-none">HYPER</span>
+            <span class="relative z-10 text-[10px] sm:text-xs font-black tracking-[0.1em] sm:tracking-[0.14em] uppercase leading-none">HYPER</span>
           </div>
+        </div>
         </div>
       </div>
 
       <!-- Top-Right Cluster: HITS Label Aligned with SHIELDS + Big Counter + Delta Popups -->
-      <div class="pointer-events-auto flex items-start gap-1.5">
+      <div class="pointer-events-auto flex items-start gap-1.5 relative">
         <div class="flex flex-col items-end">
-          <span id="hitsLabel" class="text-xs font-bold uppercase tracking-[0.24em] text-[#00f0ff]/80 leading-none">HITS</span>
-          <span id="hitsValue" class="text-4xl sm:text-5xl font-black tabular-nums leading-none text-white drop-shadow-[0_0_16px_rgba(0,240,255,0.6)] mt-1">000</span>
+          <span id="hitsLabel" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.24em] text-[#00f0ff]/80 leading-none">HITS</span>
+          <span id="hitsValue" class="text-3xl sm:text-5xl font-black tabular-nums leading-none text-white drop-shadow-[0_0_16px_rgba(0,240,255,0.6)] mt-0.5">000</span>
         </div>
-        <div id="hitDeltaContainer" class="relative w-10 sm:w-11 h-10 mt-3.5 flex items-center justify-start pointer-events-none"></div>
+        <div id="hitDeltaContainer" class="absolute right-2 top-full mt-1 w-10 h-8 sm:relative sm:right-auto sm:top-auto sm:w-11 sm:h-10 sm:mt-3.5 flex items-center justify-start pointer-events-none"></div>
       </div>
     </div>
 
-    <!-- Bottom Row: Phase Toast + Level Progress Bar directly above 16-Step Beat Indicator + Lower-Right Speaker Mute -->
+    <!-- Bottom Row: Alert Toast above the 16-Step Beat Indicator + Lower-Right Speaker Mute -->
     <div class="relative flex items-end justify-center pb-0.5">
       <div class="flex flex-col items-center gap-2.5">
-        <!-- Phase Indicator Toast (transient, positioned cleanly above progress bar) -->
-        <div id="stageBanner" class="opacity-0 transform translate-y-2 transition-all duration-300 pointer-events-none flex items-center gap-2 bg-[#0d0222]/75 backdrop-blur-md border border-[#00f0ff]/40 shadow-[0_0_18px_rgba(0,240,255,0.22)] px-4 py-1.5 rounded-full">
-          <span id="bannerTag" class="text-xs uppercase tracking-[0.22em] text-[#00f0ff] font-bold leading-none">Phase 01</span>
+        <!-- Alert Toast (transient: objectives and warnings, not waves) -->
+        <!-- On phones the toast sits below the top HUD, clear of the touch stick and fire button -->
+        <div class="fixed left-1/2 -translate-x-1/2 top-[13rem] sm:static sm:translate-x-0">
+        <div id="stageBanner" class="opacity-0 transform translate-y-2 transition-all duration-300 pointer-events-none flex items-center gap-2 bg-[#0d0222]/75 backdrop-blur-md border border-[#00f0ff]/40 shadow-[0_0_18px_rgba(0,240,255,0.22)] px-3 sm:px-4 py-1.5 rounded-full">
+          <span id="bannerTag" class="whitespace-nowrap text-[10px] sm:text-xs uppercase tracking-[0.22em] text-[#00f0ff] font-bold leading-none">Phase 01</span>
           <span class="w-1 h-1 rounded-full bg-[#00f0ff]/60" aria-hidden="true"></span>
-          <span id="bannerTitle" class="text-xs font-bold tracking-[0.16em] uppercase text-white leading-none">FREE FLIGHT</span>
+          <span id="bannerTitle" class="whitespace-nowrap text-[10px] sm:text-xs font-bold tracking-[0.16em] uppercase text-white leading-none">FREE FLIGHT</span>
+        </div>
         </div>
 
-        <!-- Level Progress Bar (no bounding pill, 6 phases including Boss) -->
-        <div id="levelProgressWrap" class="pointer-events-auto relative w-[236px] h-2 bg-[#00f0ff]/15 rounded-full overflow-hidden" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <!-- Level progress bar: hidden (Joe, 2026-12-11). Kept in the DOM because its stage buttons are the parity harness's stage-jump hook. -->
+        <div id="levelProgressWrap" class="hidden pointer-events-auto relative w-[236px] h-2 bg-[#00f0ff]/15 rounded-full overflow-hidden" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div id="levelProgressFill" class="h-full bg-gradient-to-r from-[#009dff] via-[#00f0ff] to-[#c8fbff] shadow-[0_0_10px_rgba(0,240,255,0.85)] rounded-full transition-[width] duration-150" style="width: 2%"></div>
           <div class="pointer-events-none absolute inset-0 flex justify-evenly" aria-hidden="true">
             <span class="w-px h-full bg-[#070018]/65"></span>
@@ -201,8 +219,7 @@
   <!-- Mission Accomplished Modal -->
   <div id="victoryOverlay" class="hidden opacity-0 pointer-events-none fixed inset-0 z-30 flex items-center justify-center px-4 bg-[#060014]/80 backdrop-blur-sm transition-opacity duration-300">
     <div style="background-color: rgba(10, 2, 28, 0.94);" class="bg-[#0a021c]/95 backdrop-blur-md border border-[#00f0ff]/65 shadow-[0_0_55px_rgba(0,240,255,0.34)] rounded-2xl px-8 py-7 w-full max-w-md text-center">
-      <div class="text-xs font-bold uppercase tracking-[0.26em] text-[#00f0ff]">MOLECULE NEUTRALIZED</div>
-      <h2 class="mt-1 text-3xl sm:text-4xl font-black italic tracking-[0.06em] text-white drop-shadow-[0_0_18px_rgba(0,240,255,0.65)]">MISSION ACCOMPLISHED</h2>
+      <h2 class="text-3xl sm:text-4xl font-black italic tracking-[0.06em] text-white drop-shadow-[0_0_18px_rgba(0,240,255,0.65)]">MISSION ACCOMPLISHED</h2>
 
       <div class="mt-5 py-3.5 px-4 rounded-xl bg-[#050012]/90 border border-[#00f0ff]/35">
         <div class="text-xs font-bold uppercase tracking-[0.24em] text-[#00f0ff]/85">HITS</div>
@@ -222,7 +239,7 @@
   </div>
 
   <!-- Launch / Arcade Title Screen -->
-  <div id="startOverlay" class="fixed inset-0 flex flex-col items-center justify-between px-4 py-6 sm:py-8 bg-gradient-to-b from-[#0b001d]/65 via-transparent to-[#0b001d]/80 transition-opacity duration-500">
+  <div id="startOverlay" class="fixed inset-0 overflow-y-auto flex flex-col items-center justify-between gap-6 px-4 py-6 sm:py-8 bg-gradient-to-b from-[#0b001d]/65 via-transparent to-[#0b001d]/80 transition-opacity duration-500">
     <!-- Top Game Title -->
     <div class="text-center mt-1 sm:mt-2">
       <h1 class="text-5xl sm:text-7xl font-black italic tracking-[0.04em] bg-gradient-to-b from-[#ffffff] via-[#aef8ff] to-[#00d4ff] bg-clip-text text-transparent drop-shadow-[0_0_26px_rgba(0,240,255,0.55)]">
@@ -230,9 +247,10 @@
       </h1>
     </div>
 
-    <!-- Bottom Visual Controls Overview & Launch Button -->
+    <!-- Bottom Visual Controls Overview & Level Cards -->
     <div class="w-full max-w-5xl flex flex-col items-center gap-4">
-      <div class="bg-[#100224]/75 backdrop-blur-md border border-[#00f0ff]/35 shadow-[0_0_30px_rgba(0,0,0,0.45)] rounded-xl px-4 py-2.5 sm:px-6 sm:py-3 flex flex-wrap md:flex-nowrap items-center justify-center gap-4 sm:gap-5">
+      <!-- Keyboard legend: hidden on phones, which use the touch stick and fire button -->
+      <div class="hidden sm:flex bg-[#100224]/75 backdrop-blur-md border border-[#00f0ff]/35 shadow-[0_0_30px_rgba(0,0,0,0.45)] rounded-xl px-4 py-2.5 sm:px-6 sm:py-3 flex-wrap md:flex-nowrap items-center justify-center gap-4 sm:gap-5">
         <!-- Pointer Click & Drag -->
         <div class="flex flex-col items-center gap-2">
           <div class="flex items-center gap-1.5">
@@ -332,19 +350,25 @@
         </div>
       </div>
 
-      <button id="startBtn" type="button" class="px-10 sm:px-14 py-3.5 sm:py-4 rounded-xl bg-gradient-to-r from-[#0077ff] via-[#00c8ff] to-[#00f0ff] hover:brightness-110 active:scale-[0.98] text-[#070018] font-black text-base sm:text-lg uppercase tracking-[0.22em] shadow-[0_0_30px_rgba(0,240,255,0.5)] border border-white/40 transition-all cursor-pointer">
-        LAUNCH FLIGHT
-      </button>
-      <button id="nucleusBtn" type="button" title="All-range prototype: fly into the nucleus and break the chromosomes" class="-mt-2 sm:-mt-3 px-6 py-2 rounded-xl bg-[#100224]/75 border border-[#00f0ff]/40 hover:border-[#00f0ff] hover:bg-[#00f0ff]/10 text-[#aef8ff] font-bold text-xs uppercase tracking-[0.2em] transition-all cursor-pointer">
-        Nucleus · All-range prototype
-      </button>
-      <button id="groundBtn" type="button" title="Ground assault prototype: hold the base for five minutes" class="-mt-2 sm:-mt-3 px-6 py-2 rounded-xl bg-[#100224]/75 border border-[#00f0ff]/40 hover:border-[#00f0ff] hover:bg-[#00f0ff]/10 text-[#aef8ff] font-bold text-xs uppercase tracking-[0.2em] transition-all cursor-pointer">
-        Ground assault · Prototype
-      </button>
+      <!-- Levels: three equal launch cards -->
+      <div class="w-full max-w-3xl grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button id="startBtn" type="button" class="group flex flex-col items-center gap-1.5 px-5 py-4 rounded-xl bg-[#100224]/80 backdrop-blur-md border border-[#00f0ff]/45 hover:border-[#00f0ff] hover:bg-[#00f0ff]/10 focus-visible:border-[#00f0ff] shadow-[0_0_22px_rgba(0,240,255,0.18)] hover:shadow-[0_0_30px_rgba(0,240,255,0.45)] active:scale-[0.98] transition-all cursor-pointer text-center">
+          <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-[#00f0ff]/80">Level 1</span>
+          <span class="text-xl font-black italic tracking-[0.08em] whitespace-nowrap text-white drop-shadow-[0_0_12px_rgba(0,240,255,0.55)]">CHANNEL RUN</span>
+        </button>
+        <button id="nucleusBtn" type="button" class="group flex flex-col items-center gap-1.5 px-5 py-4 rounded-xl bg-[#100224]/80 backdrop-blur-md border border-[#00f0ff]/45 hover:border-[#00f0ff] hover:bg-[#00f0ff]/10 focus-visible:border-[#00f0ff] shadow-[0_0_22px_rgba(0,240,255,0.18)] hover:shadow-[0_0_30px_rgba(0,240,255,0.45)] active:scale-[0.98] transition-all cursor-pointer text-center">
+          <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-[#00f0ff]/80">Level 2</span>
+          <span class="text-xl font-black italic tracking-[0.08em] whitespace-nowrap text-white drop-shadow-[0_0_12px_rgba(0,240,255,0.55)]">NUCLEUS</span>
+        </button>
+        <button id="groundBtn" type="button" class="group flex flex-col items-center gap-1.5 px-5 py-4 rounded-xl bg-[#100224]/80 backdrop-blur-md border border-[#00f0ff]/45 hover:border-[#00f0ff] hover:bg-[#00f0ff]/10 focus-visible:border-[#00f0ff] shadow-[0_0_22px_rgba(0,240,255,0.18)] hover:shadow-[0_0_30px_rgba(0,240,255,0.45)] active:scale-[0.98] transition-all cursor-pointer text-center">
+          <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-[#00f0ff]/80">Level 3</span>
+          <span class="text-xl font-black italic tracking-[0.08em] whitespace-nowrap text-white drop-shadow-[0_0_12px_rgba(0,240,255,0.55)]">GROUND ASSAULT</span>
+        </button>
+      </div>
 
       <div class="flex items-center justify-center gap-4 text-xs text-[#d9c4ff]">
-        <span>ENTER / SPACE</span>
-        <span class="opacity-40">|</span>
+        <span class="hidden sm:inline">ENTER / SPACE: LEVEL 1</span>
+        <span class="hidden sm:inline opacity-40">|</span>
         <label class="flex items-center gap-2 cursor-pointer hover:text-white">
           <input id="startInvertCheck" type="checkbox" class="accent-[#00f0ff] w-3.5 h-3.5" />
           <span>Invert Y</span>
