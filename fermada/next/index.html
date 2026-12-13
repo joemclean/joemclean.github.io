@@ -6,9 +6,9 @@
   <title>FERMADA</title>
   <meta name="description" content="FERMADA — A reductivist vaporwave orbital 3D on-rails shooter quantized to a procedural 124 BPM house soundtrack." />
   <link rel="icon" href="data:," />
-  <script type="module" crossorigin src="./assets/main-5V9d2VFd.js"></script>
+  <script type="module" crossorigin src="./assets/main-jmF-4goE.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modelStyles-CKWFGMB1.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-n1fGBqIO.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-CZWYYlmg.css">
 </head>
 <body class="text-[#fdf4ff] antialiased">
   <!-- Fullscreen 3D Viewport -->
@@ -128,6 +128,15 @@
         </div>
       </div>
 
+      <!-- Lower-Right View Toggle (chase / cockpit) -->
+      <button id="viewBtn" type="button" aria-label="Toggle cockpit view" title="Cockpit view (V)" aria-pressed="false" class="pointer-events-auto absolute right-11 bottom-0 w-9 h-9 rounded-lg bg-[#0d0222]/65 backdrop-blur-md border border-[#00f0ff]/35 hover:border-[#00f0ff] aria-pressed:bg-[#00f0ff]/20 aria-pressed:border-[#00f0ff] flex items-center justify-center text-[#00f0ff] transition-colors cursor-pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 18 L7.5 6 H16.5 L21 18" />
+          <path d="M3 18 H21" />
+          <path d="M12 18 V13" />
+        </svg>
+      </button>
+
       <!-- Lower-Right Sound Toggle -->
       <button id="muteBtn" type="button" aria-label="Toggle audio" title="Toggle audio (M)" class="pointer-events-auto absolute right-0 bottom-0 w-9 h-9 rounded-lg bg-[#0d0222]/65 backdrop-blur-md border border-[#00f0ff]/35 hover:border-[#00f0ff] flex items-center justify-center text-[#00f0ff] transition-colors cursor-pointer">
         <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -187,6 +196,9 @@
         </button>
         <button id="pauseTitleBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#100224]/75 border border-white/20 hover:border-[#00f0ff]/60 hover:text-white text-[#aef8ff]/85 font-bold text-sm uppercase tracking-[0.18em] transition-all cursor-pointer">
           TITLE
+        </button>
+        <button id="pauseViewBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#100224]/75 border border-white/20 hover:border-[#00f0ff]/60 hover:text-white text-[#aef8ff]/85 font-bold text-sm uppercase tracking-[0.18em] transition-all cursor-pointer">
+          VIEW: CHASE
         </button>
       </div>
       <div class="mt-5 text-xs uppercase tracking-[0.18em] text-[#7cf8ff]/60">ESC TO RESUME</div>
@@ -371,6 +383,11 @@
         <label class="flex items-center gap-2 cursor-pointer hover:text-white">
           <input id="startInvertCheck" type="checkbox" class="accent-[#00f0ff] w-3.5 h-3.5" />
           <span>Invert Y</span>
+        </label>
+        <span class="opacity-40">|</span>
+        <label class="flex items-center gap-2 cursor-pointer hover:text-white" title="Toggle in flight with V">
+          <input id="startCockpitCheck" type="checkbox" class="accent-[#00f0ff] w-3.5 h-3.5" />
+          <span>Cockpit view</span>
         </label>
       </div>
     </div>
