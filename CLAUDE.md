@@ -18,7 +18,7 @@ writing/            - Article pages
 ## Design
 
 - **Font**: Source Serif 4 (Google Fonts) — literary serif, optical sizing
-- **Palette**: Off-white background (#faf9f7), dark text (#1a1a1a), secondary (#555), borders (#e0ddd8)
+- **Palette**: Near-white background (#fdfdfc), dark text (#1a1a1a), secondary (#555), borders (#e0ddd8)
 - **Layout**: Single column, 640px max-width, generous vertical spacing
 - **Tone**: Minimal, literary, text-forward. Artistic and thoughtful without overcooking it
 
