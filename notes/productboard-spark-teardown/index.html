@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Productboard &amp; Spark Onboarding Teardown — Joe McLean</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../style.css">
+  <style>
+    /* Teardown-specific extensions that stay native to jjjjjjjjoe.com */
+    .site {
+      max-width: 720px;
+    }
+
+    .article-header h1 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .prose h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin-top: 2.75rem;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .prose h3 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-top: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .prose code {
+      font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82em;
+      background: rgba(0, 0, 0, 0.045);
+      border: 1px solid var(--border);
+      padding: 0.08em 0.35em;
+      border-radius: 4px;
+    }
+
+    /* Important callout */
+    .callout-important {
+      margin: 2rem 0;
+      padding: 1.1rem 1.35rem;
+      background: #f3f1ec;
+      border-left: 3px solid var(--text);
+      border-radius: 0 6px 6px 0;
+    }
+    .callout-important .callout-label {
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+    .callout-important p {
+      margin-top: 0;
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+
+    /* Screenshots & carousels */
+    .prose figure.single-shot,
+    .prose figure.carousel-block {
+      margin: 2rem -2rem;
+    }
+
+    @media (max-width: 820px) {
+      .prose figure.single-shot,
+      .prose figure.carousel-block {
+        margin: 1.75rem 0;
+      }
+    }
+
+    .shot-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .shot-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .carousel-slide {
+      display: none;
+    }
+    .carousel-slide.is-active {
+      display: block;
+    }
+
+    .prose figure figcaption {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 0.6rem;
+      line-height: 1.5;
+      font-style: italic;
+    }
+
+    .carousel-controls {
+      margin-top: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .carousel-btn {
+      appearance: none;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.32rem 0.72rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .carousel-btn:hover {
+      border-color: var(--text);
+      background: #f5f3ef;
+    }
+
+    .carousel-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .carousel-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: none;
+      background: var(--border);
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .carousel-dot.is-active {
+      background: var(--text);
+      transform: scale(1.15);
+    }
+
+    .carousel-count {
+      margin-left: 0.4rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+    }
+
+    /* Table */
+    .table-wrap {
+      margin: 1.75rem 0;
+      overflow-x: auto;
+    }
+    .prose table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+    .prose th, .prose td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .prose th {
+      font-weight: 600;
+      border-bottom: 1.5px solid var(--text);
+      white-space: nowrap;
+    }
+    .prose td:first-child {
+      white-space: nowrap;
+      width: 155px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 18, 0.9);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      z-index: 1000;
+      cursor: zoom-out;
+    }
+    .lightbox.is-open {
+      display: flex;
+    }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 84vh;
+      object-fit: contain;
+      border-radius: 6px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      background: #fff;
+    }
+    .lightbox-cap {
+      margin-top: 0.9rem;
+      color: #e5e3de;
+      font-size: 0.88rem;
+      max-width: 72ch;
+      text-align: center;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="site">
+    <a class="back-link" href="../../index.html">&larr; Back to home</a>
+    <article>
+      <div class="article-header">
+        <h1>Productboard &amp; Spark Onboarding Teardown</h1>
+        <p class="article-meta">December 2026 &middot; Unlisted note &middot; Click any screenshot to zoom</p>
+      </div>
+      <div class="prose">
+        <h2>How I Made This</h2>
+
+<p>I opened up Wispr Flow and talked out loud as I clicked through Productboard&#x27;s onboarding, Spark, and workspace setup—taking screenshots whenever something caught my attention or slowed me down.</p>
+
+<p>I deliberately used a real project instead of a toy example, even knowing it might sit slightly outside Productboard&#x27;s core target persona. Fake examples tend to paper over real friction; when you&#x27;re trying to solve a problem you actually care about, you notice things you&#x27;d otherwise miss, so I accepted some persona mismatch to test it for real.</p>
+
+<p>The project is <strong>Walt</strong>, an AI biographer I started exploring with my co-founder, David, in 2025. I continued building it in my off time for nearly a year into a fully functional beta with monetization and a deep backlog. Even though it was just the two of us, at peak I was managing the equivalent of four or five agents running work in parallel—shipping a lot of product in a short period of time and often struggling to communicate what was happening and what was next to David. That made it a strong test case: I wanted to see if Productboard could help me produce roadmap artifacts I&#x27;d actually share with him.</p>
+
+<p>I fed the raw transcript and all of the screenshots into Neon for a structured write-up. I also tried Claude for both a doc and a slide deck, but found Claude&#x27;s writing too &quot;Claude-ish&quot; here—Neon&#x27;s draft was a much stronger foundation, so I went through a few rounds of feedback to land on this document. All in, the walkthrough and write-up took about two hours, plus some additional time afterward getting familiar with the Productboard MCP and testing the available connectors.</p>
+
+<hr />
+
+<h2>Executive Summary</h2>
+
+<p>Spark sits on top of a competently built agent harness—the underlying capabilities (skills, subagents, structured actions, scheduled runs) are clearly there. However, the first-hour experience suffers from a fundamental tension between <strong>Productboard&#x27;s heavy, enterprise domain model</strong> and the <strong>single-focus simplicity of a conversational AI partner</strong>.</p>
+
+<p>Rather than using Spark to shield a new user from Productboard&#x27;s taxonomy and deliver a high-confidence artifact quickly, the product exposes all of its complexity upfront, interrogates the user about data structures they do not understand, and breaks on the most important context connector for small teams (GitHub private repositories). After roughly <strong>40 minutes</strong> of setup and back-and-forth, the first roadmap artifact was still a temporary, bullet-like list polluted with sample data—leaving the core question unanswered: <strong>&quot;Why am I doing this here instead of in Claude?&quot;</strong></p>
+
+<aside class="callout-important"><div class="callout-label">Important</div><p><strong>Core Takeaway:</strong> To beat general-purpose AI tools like Claude, Productboard must demonstrate that its structured domain model produces <em>superior artifacts with less effort</em>. Right now, users pay a steep upfront onboarding and cognitive tax before seeing any differentiated value.</p></aside>
+
+<hr />
+
+<h2>1. Strategic Gaps: Context Ingestion &amp; Persona Fit</h2>
+
+<h3>1.1 The &quot;Why Not Claude?&quot; Problem</h3>
+
+<p>For a founder whose working context already lives in Claude and GitHub, moving into a dedicated product management platform requires clear leverage. Throughout the first hour, Spark never demonstrated the &quot;special sauce&quot; that would make its output better than an existing Claude thread—nor did it offer a way to ingest context from where the project already lives (e.g., agent-to-agent handoff or rich repo ingestion).</p>
+
+<h3>1.2 Small-Team / Early-Stage Persona Mismatch</h3>
+
+<p>Productboard&#x27;s setup assumes an established company with structured feedback sources (Gong, Zendesk, CRM, mature Linear/Jira projects). An early-stage or beta team doesn&#x27;t have those systems yet—their real context lives in:</p>
+
+<ul><li>A GitHub repository (codebase, specs, issues)</li><li>Raw beta testing notes and call transcripts</li><li>Active AI conversations (e.g., Claude)</li></ul>
+
+<p>Without those sources working seamlessly, the product feels heavy and ill-fitted to how small builders actually work. <em>Caveat: early-stage founders and very small teams may not be Productboard&#x27;s primary target audience—but the team should be aware that this assumption introduces significant onboarding friction for any small team or founder trying to evaluate or adopt the product.</em></p>
+
+<h3>1.3 Critical Blocker: GitHub Connector Cannot Read Private Repos</h3>
+
+<p>GitHub was the single highest-value context source for Walt—containing the full spec and codebase—yet the connector failed completely:</p>
+
+<ul><li>After OAuth authorization, the flow oddly required an extra submit step and never prompted to select a repository.</li><li>Spark couldn&#x27;t locate the repo (<code>Walt</code>), even though the project name had already been provided during onboarding.</li><li><strong>Showstopper:</strong> The GitHub MCP connector cannot read <strong>private repositories</strong>, and reconnecting provides no option to grant private repo access. For almost any real product team, this renders the GitHub connector unusable.</li></ul>
+
+<h3>1.4 Linear Connector Friction &amp; Competitive Leakage</h3>
+
+<p>Attempting to connect Linear as a fallback exposed two issues:</p>
+
+<ol><li>The OAuth flow dropped the user directly into <strong>&quot;The new Linear&quot;</strong> launch screen—pitching Workbench, Signals, Documents, and Linear Code (<em>&quot;From customer feedback to shipped code, in one place&quot;</em>)—effectively advertising a direct competitor mid-onboarding.</li><li>After connecting, the flow failed to redirect back to Productboard cleanly, requiring a retry.</li></ol>
+
+<figure class="single-shot"><div class="shot-frame"><img src="img/s14_111355.jpg" alt="Connecting Linear drops the user into Linear&#x27;s own AI/product-management pitch" loading="lazy" data-zoom="true" /></div><figcaption>Connecting Linear drops the user into Linear&#x27;s own AI/product-management pitch</figcaption></figure>
+
+<hr />
+
+<h2>2. Sign-Up &amp; Onboarding Friction</h2>
+
+<h3>2.1 Irrelevant Changelog Pop-Up on Step 1 of Sign-Up</h3>
+
+<p>On the very first account-creation screen, a floating <strong>&quot;Exciting changes coming soon&quot;</strong> widget appears in the bottom-right corner. Clicking it opens a release-notes modal detailing changes to <em>&quot;simple status filters&quot;</em> and the retirement of the <em>&quot;Specification tab&quot;</em>—meaningless internal jargon for someone who has not yet created an account.</p>
+
+<figure class="carousel-block" data-carousel><div class="carousel-track"><div class="carousel-slide is-active" data-index="0"><div class="shot-frame"><img src="img/s02_105319.jpg" alt="Clicking the toast while onboarding opens an irrelevant release-notes modal about retiring the Specification tab" loading="lazy" data-zoom="true" /></div><figcaption>Clicking the toast while onboarding opens an irrelevant release-notes modal about retiring the Specification tab</figcaption></div><div class="carousel-slide" data-index="1"><div class="shot-frame"><img src="img/s01_105211.jpg" alt="Step 1 of 4 sign-up screen with the floating changelog toast in the lower right" loading="lazy" data-zoom="true" /></div><figcaption>Step 1 of 4 sign-up screen with the floating changelog toast in the lower right</figcaption></div></div><div class="carousel-controls"><button type="button" class="carousel-btn" data-dir="-1" aria-label="Previous screenshot">&larr; Prev</button><div class="carousel-dots"><button type="button" class="carousel-dot is-active" data-goto="0" aria-label="Slide 1"></button><button type="button" class="carousel-dot" data-goto="1" aria-label="Slide 2"></button><span class="carousel-count">1 / 2</span></div><button type="button" class="carousel-btn" data-dir="1" aria-label="Next screenshot">Next &rarr;</button></div></figure>
+
+<h3>2.2 Mixed Positioning &amp; Confusing Onboarding Steps</h3>
+
+<ul><li><strong>Positioning drift:</strong> Step 1 frames Productboard as <em>&quot;Your product knowledge, finally in one place&quot;</em> without explicitly calling it an AI product (despite showing an AI prompt box); Step 2 shifts to <em>&quot;the context your AI has been missing.&quot;</em></li><li><strong>Broken competitor defaults:</strong> The competitor step pre-checked completely unrelated SaaS tools (HubSpot, Zendesk, Clari, Pipedrive, etc.) without clarifying whether these were suggested competitors or integrations to connect.</li><li><strong>Dated framing:</strong> Step 4 (<em>&quot;What do you want to get done first?&quot;</em>) leads with legacy-feeling options like <em>&quot;Write specs and PRDs.&quot;</em></li></ul>
+
+<h3>2.3 Broken Progress State &amp; Tutorial vs. Real-Work Ambiguity</h3>
+
+<ul><li>When the <code>welcome-to-productboard</code> skill launches, <em>&quot;Learn the core concepts&quot;</em> is <strong>already checked off</strong> even though nothing has been explained yet, jumping straight into <em>&quot;Run your first use case together.&quot;</em></li><li>Spark then proposes creating <strong>7 &quot;sample features&quot;</strong> (4 of which already exist in Walt), leaving it unclear whether the user is in a disposable tutorial or configuring their real workspace.</li><li>Meanwhile, automatic onboarding generation silently failed on core context pages—leaving <code>Company Overview</code> as an empty placeholder stating <em>&quot;The content generation failed.&quot;</em></li></ul>
+
+<figure class="carousel-block" data-carousel><div class="carousel-track"><div class="carousel-slide is-active" data-index="0"><div class="shot-frame"><img src="img/s04_105933.jpg" alt="Welcome skill marks &quot;Learn the core concepts&quot; done before teaching them" loading="lazy" data-zoom="true" /></div><figcaption>Welcome skill marks &quot;Learn the core concepts&quot; done before teaching them</figcaption></div><div class="carousel-slide" data-index="1"><div class="shot-frame"><img src="img/s09_110336.jpg" alt="Prompting to create 7 &quot;sample features&quot; blurs tutorial mode with real project setup" loading="lazy" data-zoom="true" /></div><figcaption>Prompting to create 7 &quot;sample features&quot; blurs tutorial mode with real project setup</figcaption></div><div class="carousel-slide" data-index="2"><div class="shot-frame"><img src="img/s41_114020.jpg" alt="Auto-generated Company Overview silently failed, leaving a broken placeholder" loading="lazy" data-zoom="true" /></div><figcaption>Auto-generated Company Overview silently failed, leaving a broken placeholder</figcaption></div></div><div class="carousel-controls"><button type="button" class="carousel-btn" data-dir="-1" aria-label="Previous screenshot">&larr; Prev</button><div class="carousel-dots"><button type="button" class="carousel-dot is-active" data-goto="0" aria-label="Slide 1"></button><button type="button" class="carousel-dot" data-goto="1" aria-label="Slide 2"></button><button type="button" class="carousel-dot" data-goto="2" aria-label="Slide 3"></button><span class="carousel-count">1 / 3</span></div><button type="button" class="carousel-btn" data-dir="1" aria-label="Next screenshot">Next &rarr;</button></div></figure>
+
+<h3>2.4 The Overwhelming &quot;Productboard Setup&quot; Diagram</h3>
+
+<p>The top-right <em>&quot;Set up Productboard&quot;</em> pill mysteriously incremented (<code>1 → 2 → 3</code>) without explaining why. Clicking it reveals a massive 7-stage lifecycle wheel (<em>Listen → Discover → Define → Prototype → Build → Plan → Prove</em>) surrounding Agent Knowledge, Reuse, and Schedule—far too much conceptual and setup overhead for a first-time user trying to reach initial value.</p>
+
+<figure class="single-shot"><div class="shot-frame"><img src="img/s12_110840.jpg" alt="The 7-stage &quot;Productboard setup&quot; circle overwhelms first-time users" loading="lazy" data-zoom="true" /></div><figcaption>The 7-stage &quot;Productboard setup&quot; circle overwhelms first-time users</figcaption></figure>
+
+<hr />
+
+<h2>3. Spark Agent UX &amp; Behavioral Problems</h2>
+
+<h3>3.1 Upfront Interrogation Delays Time-to-First-Artifact</h3>
+
+<p>Before building any trust or showing what a Productboard artifact looks like, Spark asks a chain of configuration questions (focus area, count of features, visualization layout: Grid vs. Columns vs. Timeline). Asking users to pick layouts and parameters blind is a known anti-pattern—it is far better to generate a sensible first artifact quickly and iterate from there.</p>
+
+<figure class="single-shot"><div class="shot-frame"><img src="img/s08_110207.jpg" alt="Spark asks users to pick a board visualization before they have seen any artifact" loading="lazy" data-zoom="true" /></div><figcaption>Spark asks users to pick a board visualization before they have seen any artifact</figcaption></figure>
+
+<h3>3.2 Leaking Productboard&#x27;s Domain Model into Agent Decisions</h3>
+
+<p>After receiving a detailed voice brain dump of Walt&#x27;s 6 roadmap tracks, Spark asked the user to decide how to map them into Productboard&#x27;s internal taxonomy:</p>
+
+<ul><li><em>&quot;Initiatives for the 6 tracks, with their capabilities as features&quot;</em></li><li><em>&quot;Only the 6 tracks, as initiatives&quot;</em></li><li><em>&quot;Features only, under Walt components&quot;</em></li></ul>
+
+<p>For a first-time user who doesn&#x27;t know the distinction between an <strong>Initiative</strong>, a <strong>Feature</strong>, and a <strong>Component</strong>, being forced to make structural database decisions is stressful. Spark should own the Productboard domain model—asking human-level context questions (team size, horizon, goals) and choosing the right structure with confidence.</p>
+
+<figure class="single-shot"><div class="shot-frame"><img src="img/s22_112838.jpg" alt="Spark asks the user to choose between Initiatives, Features, and Components" loading="lazy" data-zoom="true" /></div><figcaption>Spark asks the user to choose between Initiatives, Features, and Components</figcaption></figure>
+
+<h3>3.3 Competing UI Surfaces &amp; Broken Conversation &quot;Playhead&quot;</h3>
+
+<p>Across the entire session, floating approval/questionnaire cards and the floating step pill sit directly on top of the chat transcript and inline <em>&quot;Plan&quot;</em> cards. This creates constant visual collision:</p>
+
+<ul><li>Inline plan cards get cut off or hidden behind floating approval pop-ups.</li><li>Text in the chat stream is occluded by the floating progress pill.</li><li>It is repeatedly unclear whether to read the chat history, inspect the plan card, or act on the pop-up.</li></ul>
+
+<figure class="carousel-block" data-carousel><div class="carousel-track"><div class="carousel-slide is-active" data-index="0"><div class="shot-frame"><img src="img/s10_110514.jpg" alt="Inline &quot;Plan to create 7 features&quot; card collides with the floating &quot;Create these 3 revised features?&quot; modal" loading="lazy" data-zoom="true" /></div><figcaption>Inline &quot;Plan to create 7 features&quot; card collides with the floating &quot;Create these 3 revised features?&quot; modal</figcaption></div><div class="carousel-slide" data-index="1"><div class="shot-frame"><img src="img/s24_112954.jpg" alt="Floating progress pill and approval card overlap the chat text (and contradict its feature count)" loading="lazy" data-zoom="true" /></div><figcaption>Floating progress pill and approval card overlap the chat text (and contradict its feature count)</figcaption></div></div><div class="carousel-controls"><button type="button" class="carousel-btn" data-dir="-1" aria-label="Previous screenshot">&larr; Prev</button><div class="carousel-dots"><button type="button" class="carousel-dot is-active" data-goto="0" aria-label="Slide 1"></button><button type="button" class="carousel-dot" data-goto="1" aria-label="Slide 2"></button><span class="carousel-count">1 / 2</span></div><button type="button" class="carousel-btn" data-dir="1" aria-label="Next screenshot">Next &rarr;</button></div></figure>
+
+<h3>3.4 Unscannable Change Logs &amp; Low-Confidence Errors</h3>
+
+<ul><li><strong>Review fatigue:</strong> Bulk actions dump massive vertical stacks like <strong>&quot;Applied 54 changes across 18 items&quot;</strong>—impossible to scan or meaningfully review.</li><li><strong>Self-contradicting counts:</strong> Spark announced <em>16 features</em> in chat, asked to approve <em>15 features</em> in the card, then created <em>18 features</em> and had to apologize for miscounting—eroding trust.</li><li><strong>Unverified outputs:</strong> After generating the roadmap board, Spark explicitly noted: <em>&quot;I didn&#x27;t check what&#x27;s actually on it, though. Initiatives sit outside the product hierarchy, so if any are missing, tell me...&quot;</em></li><li><strong>Noisy agent internals:</strong> Sudden <em>&quot;0 of 1 subagent done&quot;</em> indicators and awkward status copy (<em>&quot;Getting sparked&quot;</em>) add confusion without helping the user.</li></ul>
+
+<figure class="carousel-block" data-carousel><div class="carousel-track"><div class="carousel-slide is-active" data-index="0"><div class="shot-frame"><img src="img/s28_113141.jpg" alt="Massive &quot;Applied 54 changes across 18 items&quot; diff stack is impractical to review" loading="lazy" data-zoom="true" /></div><figcaption>Massive &quot;Applied 54 changes across 18 items&quot; diff stack is impractical to review</figcaption></div><div class="carousel-slide" data-index="1"><div class="shot-frame"><img src="img/s29_113159.jpg" alt="Spark apologizes for miscounting 16 vs. 18 features" loading="lazy" data-zoom="true" /></div><figcaption>Spark apologizes for miscounting 16 vs. 18 features</figcaption></div></div><div class="carousel-controls"><button type="button" class="carousel-btn" data-dir="-1" aria-label="Previous screenshot">&larr; Prev</button><div class="carousel-dots"><button type="button" class="carousel-dot is-active" data-goto="0" aria-label="Slide 1"></button><button type="button" class="carousel-dot" data-goto="1" aria-label="Slide 2"></button><span class="carousel-count">1 / 2</span></div><button type="button" class="carousel-btn" data-dir="1" aria-label="Next screenshot">Next &rarr;</button></div></figure>
+
+<h3>3.5 Micro-Interaction &amp; Input Clutter</h3>
+
+<ul><li><strong>Competing Skill entry points:</strong> Skills can be triggered via the inline <code>Use Skill</code> button, the <code>+</code> menu (<code>Use Skills</code>), the <code>/</code> slash command menu, and the left navigation—creating redundancy and clutter.</li><li><strong>Over-engineered prompt controls:</strong> Clusters of ambiguous arrows (<code>2/4 ^</code>, <code>&lt; 1 of 3 &gt;</code>, collapse <code>&gt;&lt;</code>, <code>x</code>), prominent numeric hotkeys (<code>1</code>–<code>5</code>), a microphone icon awkwardly pinned to option 5, and a cramped single-line <code>&quot;Something else...&quot;</code> input make simple free-form responses harder than they need to be.</li></ul>
+
+<figure class="carousel-block" data-carousel><div class="carousel-track"><div class="carousel-slide is-active" data-index="0"><div class="shot-frame"><img src="img/s06_110107.jpg" alt="Ambiguous arrow and control cluster on prompt cards" loading="lazy" data-zoom="true" /></div><figcaption>Ambiguous arrow and control cluster on prompt cards</figcaption></div><div class="carousel-slide" data-index="1"><div class="shot-frame"><img src="img/s16_111758.jpg" alt="Inline &quot;Use Skill&quot; chip inside the composer" loading="lazy" data-zoom="true" /></div><figcaption>Inline &quot;Use Skill&quot; chip inside the composer</figcaption></div><div class="carousel-slide" data-index="2"><div class="shot-frame"><img src="img/s17_111803.jpg" alt="Duplicate &quot;Use Skills&quot; entry inside the &quot;+&quot; menu" loading="lazy" data-zoom="true" /></div><figcaption>Duplicate &quot;Use Skills&quot; entry inside the &quot;+&quot; menu</figcaption></div></div><div class="carousel-controls"><button type="button" class="carousel-btn" data-dir="-1" aria-label="Previous screenshot">&larr; Prev</button><div class="carousel-dots"><button type="button" class="carousel-dot is-active" data-goto="0" aria-label="Slide 1"></button><button type="button" class="carousel-dot" data-goto="1" aria-label="Slide 2"></button><button type="button" class="carousel-dot" data-goto="2" aria-label="Slide 3"></button><span class="carousel-count">1 / 3</span></div><button type="button" class="carousel-btn" data-dir="1" aria-label="Next screenshot">Next &rarr;</button></div></figure>
+
+<hr />
+
+<h2>4. First Artifact, Visual Clutter &amp; Information Architecture</h2>
+
+<h3>4.1 40 Minutes to a Flat, Sample-Polluted List</h3>
+
+<p>When the <strong>Walt roadmap</strong> board finally appeared ~40 minutes into the session:</p>
+
+<ul><li>It was labeled <strong><code>Temporary</code></strong> (requiring an extra <em>&quot;Save as new&quot;</em> step to keep).</li><li>It looked like a basic nested bullet list (<code>Initiatives, Features</code>), not a visual roadmap suitable for sharing with a co-founder.</li><li>Even though Spark claimed sample items were excluded, <strong>four irrelevant sample initiatives</strong> (<em>Smart Insights Digest</em>, <em>Sprint Planning Assistant</em>, <em>Re-platform Mobile App</em>, <em>Introduce SSO</em>) were still mixed into the bottom of the board.</li></ul>
+
+<figure class="single-shot"><div class="shot-frame"><img src="img/s30_113311.jpg" alt="The first Walt roadmap board after 40 minutes: a temporary flat list still polluted with sample initiatives" loading="lazy" data-zoom="true" /></div><figcaption>The first Walt roadmap board after 40 minutes: a temporary flat list still polluted with sample initiatives</figcaption></figure>
+
+<h3>4.2 Extreme Visual &amp; Multi-Pane Overload</h3>
+
+<p>From the first landing screen, too many controls compete for attention simultaneously: a 14-day trial banner, global search, setup pill, primary icon rail (<em>Home, Agent, Library, Portals</em>), secondary Agent nav (<em>New chat, Skills, Instructions, Scheduled, Agent knowledge, Recent chats</em>), conversation tabs, and upper-right controls (<em>star, share, history</em>—irrelevant before any history exists).</p>
+
+<p>Once a board and side drawers are opened, the workspace balloons into <strong>4+ simultaneous columns</strong> packed with toggles, fields, and irrelevant admin tooltips (<em>&quot;As an admin, pin the fields... Everyone in your workspace will see them&quot;</em> on a solo account).</p>
+
+<figure class="carousel-block" data-carousel><div class="carousel-track"><div class="carousel-slide is-active" data-index="0"><div class="shot-frame"><img src="img/s32_113503.jpg" alt="Irrelevant &quot;As an admin, pin fields for everyone&quot; tooltip popping up on a solo workspace" loading="lazy" data-zoom="true" /></div><figcaption>Irrelevant &quot;As an admin, pin fields for everyone&quot; tooltip popping up on a solo workspace</figcaption></div><div class="carousel-slide" data-index="1"><div class="shot-frame"><img src="img/s05_110049.jpg" alt="First-run screen already packed with banners, dual sidebars, tabs, and upper-right controls" loading="lazy" data-zoom="true" /></div><figcaption>First-run screen already packed with banners, dual sidebars, tabs, and upper-right controls</figcaption></div><div class="carousel-slide" data-index="2"><div class="shot-frame"><img src="img/s31_113342.jpg" alt="Four-column overload: icon rail, Agent nav, roadmap list, 18-item &quot;Add columns&quot; drawer, and Spark chat" loading="lazy" data-zoom="true" /></div><figcaption>Four-column overload: icon rail, Agent nav, roadmap list, 18-item &quot;Add columns&quot; drawer, and Spark chat</figcaption></div></div><div class="carousel-controls"><button type="button" class="carousel-btn" data-dir="-1" aria-label="Previous screenshot">&larr; Prev</button><div class="carousel-dots"><button type="button" class="carousel-dot is-active" data-goto="0" aria-label="Slide 1"></button><button type="button" class="carousel-dot" data-goto="1" aria-label="Slide 2"></button><button type="button" class="carousel-dot" data-goto="2" aria-label="Slide 3"></button><span class="carousel-count">1 / 3</span></div><button type="button" class="carousel-btn" data-dir="1" aria-label="Next screenshot">Next &rarr;</button></div></figure>
+
+<h3>4.3 All-Upfront Schema Complexity &amp; Context-Window Anxiety</h3>
+
+<p>Clicking a single feature (<code>Book-readiness rubric</code>) exposes 6 tabs (<em>Details, Specification, Resources, Insights, Health, Portal</em>) and 9 empty relationship sections (<em>Dependencies 0, Subfeatures 0, Objectives 0, Releases 0, Companies 0, Users 0, Integrations 0</em>). Beyond visual overwhelm, exposing all of this unused structure raises a new AI-era worry: <strong>is all of this empty metadata being passed into the agent&#x27;s context window and burning tokens?</strong></p>
+
+<figure class="single-shot"><div class="shot-frame"><img src="img/s33_113531.jpg" alt="Empty domain-object fields on a single feature create visual clutter and token-usage anxiety" loading="lazy" data-zoom="true" /></div><figcaption>Empty domain-object fields on a single feature create visual clutter and token-usage anxiety</figcaption></figure>
+
+<h3>4.4 Opaque Navigation &amp; Overlapping Taxonomies</h3>
+
+<p>Exploring the rest of the workspace surfaced several information-architecture gaps:</p>
+
+<div class="table-wrap"><table><thead><tr><th>Area</th><th>Problems Encountered</th></tr></thead><tbody><tr><td><strong>Skills</strong></td><td>Overwhelming grid of 18+ cards; unclear why some have blue toggles and others don&#x27;t; confusing pairs like <code>/codebase-analysis</code> vs. <code>/codebase-analysis-deep</code> (especially when GitHub private repos don&#x27;t work).</td></tr><tr><td><strong>Instructions</strong></td><td>Feels like a low-level settings screen rather than primary Agent navigation.</td></tr><tr><td><strong>Scheduled</strong></td><td>Promising concept, but opens a blank form with no curated/marketed automation templates—and its skill dropdown surfaces <code>/codebase-analysis</code> first instead of obvious recurring jobs like feedback synthesis.</td></tr><tr><td><strong>Agent Knowledge</strong></td><td>Pre-populated with opinionated templates (<code>Product Spec Template</code>) the user didn&#x27;t create; unclear whether agents always load them into context or treat them as optional examples.</td></tr><tr><td><strong>Library</strong></td><td>Feels duplicative of <em>Agent Knowledge</em> and exposes 10 overlapping objects: <em>Opportunities / Findings / Feedback</em> (Insights) and <em>Initiatives / Features / Products / Objectives / Releases</em> (Product) feel like heavily overlapping Venn diagrams.</td></tr><tr><td><strong>Portals</strong></td><td>Completely opaque to a new user (<em>Under consideration / Planned / Launched / Submit idea</em>) with no clear explanation of intent.</td></tr></tbody></table></div>
+
+<figure class="carousel-block" data-carousel><div class="carousel-track"><div class="carousel-slide is-active" data-index="0"><div class="shot-frame"><img src="img/s19_111837.jpg" alt="Overwhelming Skills grid with inconsistent toggles and confusing codebase-analysis variants" loading="lazy" data-zoom="true" /></div><figcaption>Overwhelming Skills grid with inconsistent toggles and confusing codebase-analysis variants</figcaption></div><div class="carousel-slide" data-index="1"><div class="shot-frame"><img src="img/s39_113908.jpg" alt="Scheduled automation modal lacks curated use cases and surfaces codebase-analysis first" loading="lazy" data-zoom="true" /></div><figcaption>Scheduled automation modal lacks curated use cases and surfaces codebase-analysis first</figcaption></div><div class="carousel-slide" data-index="2"><div class="shot-frame"><img src="img/s40_113954.jpg" alt="Agent Knowledge pre-populates templates with unclear context-loading behavior" loading="lazy" data-zoom="true" /></div><figcaption>Agent Knowledge pre-populates templates with unclear context-loading behavior</figcaption></div><div class="carousel-slide" data-index="3"><div class="shot-frame"><img src="img/s43_114047.jpg" alt="Library exposes 10 overlapping domain objects alongside unrelated mobile-app sample data" loading="lazy" data-zoom="true" /></div><figcaption>Library exposes 10 overlapping domain objects alongside unrelated mobile-app sample data</figcaption></div></div><div class="carousel-controls"><button type="button" class="carousel-btn" data-dir="-1" aria-label="Previous screenshot">&larr; Prev</button><div class="carousel-dots"><button type="button" class="carousel-dot is-active" data-goto="0" aria-label="Slide 1"></button><button type="button" class="carousel-dot" data-goto="1" aria-label="Slide 2"></button><button type="button" class="carousel-dot" data-goto="2" aria-label="Slide 3"></button><button type="button" class="carousel-dot" data-goto="3" aria-label="Slide 4"></button><span class="carousel-count">1 / 4</span></div><button type="button" class="carousel-btn" data-dir="1" aria-label="Next screenshot">Next &rarr;</button></div></figure>
+
+<hr />
+
+<h2>5. Summary of Recommendations</h2>
+
+<ol><li><strong>Tier and Progressively Disclose Complexity:</strong> Strip down the first-run UI to a calm, single-focus conversational partner. Hide enterprise schema fields (<em>Dependencies, Releases, Subfeatures, Portals</em>), secondary chrome (<em>star, history, admin pinning</em>), and the 7-stage setup wheel until the user has reached initial value.</li><li><strong>Make Spark Act with Opinionated Confidence:</strong> Stop asking new users how to map their ideas into Productboard&#x27;s data model. Ask 2–3 human-level context questions, choose the right structure autonomously, verify the generated board before showing it, and cut time-to-first-shareable-artifact from 40 minutes to under 5.</li><li><strong>Fix High-Signal Context Ingestion (Starting with GitHub):</strong> Support private GitHub repositories with explicit repo selection during onboarding, and consider low-friction ways to import existing context from AI tools (like Claude) and raw docs for small teams.</li><li><strong>Resolve Agent-UI Collisions:</strong> Keep the conversation &quot;playhead&quot; clean by preventing floating approval cards and progress pills from covering chat messages and inline plans. Replace raw 50-change diff walls with concise, scannable summaries.</li><li><strong>Simplify Information Architecture:</strong> Consolidate Skills entry points, move <em>Instructions</em> into Settings, clarify the boundary between <em>Agent Knowledge</em> and <em>Library</em>, suppress irrelevant changelog/admin modals during onboarding, and lead <em>Scheduled</em> automations with concrete, product-marketed templates (e.g., recurring feedback synthesis).</li></ol>
+      </div>
+    </article>
+    <a class="back-link" href="../../index.html">&larr; Back to home</a>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed screenshot">
+    <img id="lightboxImg" src="" alt="" />
+    <div class="lightbox-cap" id="lightboxCap"></div>
+  </div>
+
+  <script>
+    // Interactive carousels
+    document.querySelectorAll('[data-carousel]').forEach((block) => {
+      const slides = Array.from(block.querySelectorAll('.carousel-slide'));
+      const dots = Array.from(block.querySelectorAll('.carousel-dot'));
+      const count = block.querySelector('.carousel-count');
+      let current = 0;
+
+      function update(next) {
+        current = (next + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('is-active', i === current));
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === current));
+        if (count) count.textContent = `${current + 1} / ${slides.length}`;
+      }
+
+      block.querySelectorAll('[data-dir]').forEach((btn) => {
+        btn.addEventListener('click', () => update(current + Number(btn.dataset.dir)));
+      });
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => update(Number(dot.dataset.goto)));
+      });
+    });
+
+    // Click-to-zoom lightbox
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    const lbCap = document.getElementById('lightboxCap');
+
+    document.querySelectorAll('img[data-zoom="true"]').forEach((img) => {
+      img.addEventListener('click', () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lbCap.textContent = img.alt;
+        lb.classList.add('is-open');
+      });
+    });
+
+    lb.addEventListener('click', () => lb.classList.remove('is-open'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') lb.classList.remove('is-open');
+    });
+  </script>
+</body>
+</html>
