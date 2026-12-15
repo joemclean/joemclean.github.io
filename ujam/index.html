@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UJAM keyboard zones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#ececec);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#d9d9d9,#2c2c2c);--wk:#fbfbfb;--wl:#b9b9b9;--bk:#161616;--red:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-top:10px solid var(--ink);padding-bottom:0!important}
+header h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 12px}
+header p{max-width:70ch;margin:0;color:var(--mute)}
+header p b{color:var(--ink);font-weight:600}
+</style>
+<header class="band">
+<h1>UJAM keyboard zones</h1>
+</header>
+<style>
+#mods{padding-top:12px!important}
+#mods h2{font-size:clamp(26px,3.6vw,36px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 18px}
+#mods table{border-collapse:collapse;min-width:900px;width:100%}
+#mods td:not(.lg),#mods thead th:not(.lg){width:76px}
+#mods tbody th{width:170px}
+#mods .lg{text-align:left;font-size:14px;line-height:1.4;min-width:240px;vertical-align:middle;padding-left:14px}
+#mods th,#mods td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:center;font-size:15px}
+#mods thead th{font-size:14px;font-weight:700;vertical-align:bottom;border-bottom:2px solid var(--ink)}
+#mods tbody th{text-align:left;font-weight:700;white-space:nowrap}
+#mods td{font-size:20px;line-height:1}
+#mods i.d{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--ink);vertical-align:middle}
+#mods i.h{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
+#mods .key{font-size:14px;color:var(--mute);margin:12px 0 0}
+#mods .key i.d{width:12px;height:12px;margin-right:4px}
+</style>
+<section class="band" id="mods">
+<h2>MIDI modules by series</h2>
+<div class="scroll"><table><thead id="mh"></thead><tbody id="mb"></tbody></table></div>
+<p class="key"><i class="d"></i> has it &nbsp;&nbsp; <i class="d h"></i> some titles or partly</p>
+</section>
+
+
+<style>
+main{padding-top:0}
+.ser{padding-block:32px 8px;border-top:3px solid var(--ink)}
+.ser:first-child{border-top:10px solid var(--ink)}
+.ser>h2{font-size:clamp(26px,3.6vw,36px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 6px}
+.ser>.t{font-size:15px;color:var(--mute);margin:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-block:18px 20px}
+.row+.row{border-top:1px solid var(--line)}
+.row h3{font-size:18px;line-height:1.25;font-weight:700;margin:0}
+.row h3 span{font-weight:400;color:var(--mute);font-size:15px}
+.row .note{font-size:14px;color:var(--mute);margin:4px 0 0;max-width:90ch}
+
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:6px 0 10px;max-width:1140px}
+@media(max-width:700px){.figs{grid-template-columns:minmax(0,1fr)}}
+.figs.one{grid-template-columns:minmax(0,560px)}
+.figs .only{font-size:13px;color:var(--mute);align-self:center;margin:0;max-width:40ch}
+figure{margin:0}
+dialog#lb{border:0;padding:0;background:transparent;max-width:min(96vw,1400px);max-height:94vh;overflow:visible}
+dialog#lb::backdrop{background:rgba(0,0,0,.82)}
+dialog#lb img{display:block;max-width:min(96vw,1400px);max-height:86vh;width:auto;height:auto;border-radius:6px}
+dialog#lb p{color:#eee;font-size:14px;margin:8px 0 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+dialog#lb button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:#fff;color:#111;cursor:pointer}
+dialog#lb button:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+figure a{cursor:zoom-in}
+figure img.nat{aspect-ratio:auto;object-fit:fill;background:none}
+.figs:has(img.nat){align-items:start}
+
+figure img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:#0e0e0e;border-radius:6px;border:1px solid var(--line)}
+figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.row .none{font-size:15px;margin:0;max-width:90ch}
+.kb{position:relative;min-width:760px;margin-inline:28px}
+.lab{position:absolute;height:28px;line-height:28px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.lanes{position:relative}
+.z{position:absolute;height:28px;border-radius:4px;color:#fff;font-size:13px;line-height:28px;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;background:var(--c)}
+.z.ap{background:color-mix(in srgb,var(--c) 22%,var(--bg));color:var(--ink);border:2px dashed var(--c);line-height:24px}
+.z.dk{color:#111}
+.z.ap.dk{color:var(--ink)}
+.keys{position:relative;height:84px;margin-top:6px}
+.w,.b{position:absolute;top:0}
+.w{height:84px;background:var(--wk);border:1px solid var(--wl);border-radius:0 0 4px 4px}
+.w i{position:absolute;bottom:3px;left:0;right:0;text-align:center;font:600 10px/1 Archivo,sans-serif;font-style:normal;color:#555}
+.b{height:52px;background:var(--bk);border-radius:0 0 3px 3px;z-index:2}
+.pins{position:relative;height:30px}
+.pin{position:absolute;top:2px;transform:translateX(-50%);font-size:13px;font-weight:600;white-space:nowrap;text-align:center;line-height:1.1}
+.pin::before{content:"";display:block;margin:0 auto 2px;width:0;height:0;border:6px solid transparent;border-bottom:8px solid var(--ink);border-top:0}
+</style>
+<main class="band" id="rows"></main>
+
+
+<dialog id="lb" aria-label="Screenshot"><img id="lbimg" alt=""><p><span id="lbcap"></span><button id="lbx" type="button">Close</button></p></dialog>
+
+<style>
+footer{border-top:10px solid var(--ink);font-size:14px;color:var(--mute)}
+footer p{margin:0;max-width:80ch}
+</style>
+
+
+<script>
+{
+const C={common:'#0f8f7e',style:'#2c64d6',play:'#f2a900',play2:'#c47600',hits:'#e4002b',keys:'#7a4bd1',picks:'#e46c0a',bass:'#8a5a2b',notes:'#6f7680',stop:'#111'};
+const DARK=new Set(['play']);
+// [from, to, label, kind, approx, lane (a|w|b), row, label outside]
+const S=[
+{n:'Virtual Guitarist',m:'Player mode',img:[['vg-sparkle','Sparkle 2'],['vg-iron','Iron 2']],t:'Screenshot (Sparkle 2) + manual',z:[
+ ['C0','C0','Silence','stop'],
+ ['C#0','B1','Common phrases','common'],
+ ['C2','A#2','Style phrases','style'],
+ ['B2','B2','Stop','stop'],
+ ['C3','F5','Play range · chord interpretation','play',1]],
+ note:'Common phrases (Sparkle 2 manual): white keys are rhythm patterns, e.g. D0 Open 1/1, C1 Muted 1/4, B1 Pick Slide; black keys are one-shots and builds, e.g. C#0 Long Chord With Fill, A#1 Slide Down. Style phrases: 11 per style. Play range is "C3 and above"; its top is read from the screenshot. Wheels: Force (pitch wheel), Damp (mod wheel).'},
+{n:'Virtual Guitarist',m:'Instrument mode',img:[['vg-inst','Sparkle 2',1]],t:'Sparkle 2 manual',z:[
+ ['C1','B1','Slides, strokes','keys'],
+ ['C2','A2','String picks','picks',0,'w'],
+ ['C#2','A#2','Release, strums','keys',0,'b',1],
+ ['B2','B2','Auto strum','stop'],
+ ['C3','F5','Fretboard chords','play']],
+ note:'C1 octave: D1 slide up, E1 slide down, F1 slide up & down, G1 pick slide, A1 upstroke, B1 downstroke, G#1 / A#1 stop up / down stroke, C#1 / D#1 trigger mode off / on, F#1 disable articulation strumming. C2–A2 white keys pick the six strings. Black keys: C#2 release, D#2 strum dead, F#2 strum muted, G#2 strum half-muted, A#2 strum open. Play range C3–F5 sounds D2–F4, up to 4 notes. With trigger mode off, a held chord is silent until picked. Wheels: Bend (pitch wheel), Damp (mod wheel).'},
+{n:'Virtual Bassist',m:'Player mode',img:[['vb-slap','Slap'],['vb-dandy','Dandy']],t:'Screenshot (Slap) + manual',z:[
+ ['C0','C0','Silence','stop'],
+ ['C#0','B1','Common phrases','common'],
+ ['C2','A#2','Style phrases','style'],
+ ['B2','B2','Stop','stop'],
+ ['C3','D5','Play range','play',1]],
+ note:'Common phrases (Slap manual): white keys from long 1/2 notes up to samba, disco and salsa patterns; black keys C#1, D#1, F#1, G#1, A#1 are one-shot fills. Style phrases: white keys loop, C#2 / D#2 intros, F#2 / G#2 / A#2 fills. Play range top read from the screenshot. Wheels: Force (pitch wheel), Damp (mod wheel).'},
+{n:'Virtual Bassist',m:'Instrument mode',img:[['vb-inst','Slap',1]],t:'Slap manual, no screenshot',z:[
+ ['C0','B0','Articulation keys','keys'],
+ ['D1','D#4','Notes · up to 4, velocity-sensitive','notes']],
+ note:'Technique keys sit below this strip: G#-1 slap thumb, A-1 finger, A#-1 slap pull, B-1 slap. C0 octave: C0–E0 slides, C#0 legato off, F#0 legato on, G0 silent (dead-note toggle), A0 / B0 dead notes, G#0 / A#0 left / right-hand full stop. The engine picks the string, hammer-ons and position changes. Finger / Slap / Combi toggle picks technique by velocity in Combi. Wheels: Bend (pitch wheel), Damp (mod wheel).'},
+{n:'Virtual Pianist',m:'Player mode',img:[['vp-vibe','Vibe'],['vp-nocturne','Nocturne']],t:'Screenshot (Vibe) + manual',z:[
+ ['C1','A#1','Control octave','keys'],
+ ['B1','B1','Stop','stop'],
+ ['C2','B2','Left hand','play',1],
+ ['C3','F#4','Right hand','play2',1]],
+ note:'Control octave: C1–E1 right-hand phrases (intensity 1–3), F1–A1 both-hands phrases (4–6); C#1 / D#1 low / high chord one-shots; F#1, G#1, A#1 fills 1–3. Chords from C2 up. The two hand ranges are set by movable handles; defaults come from the style or preset, so the ranges shown are Vibe\'s as screenshotted. Wheels: Velocity (pitch wheel), Busyness (mod wheel).'},
+{n:'Virtual Pianist',m:'Instrument mode',img:[['vp-instrument','Score']],t:'',z:[
+ ['C0','C7','Notes · plays as a regular piano, no keyswitches','notes']],
+ note:''},
+{n:'Virtual Drummer',m:'',img:[['vd-brute','Brute'],['vd-hot','Hot']],t:'Screenshot (Brute) + manual',z:[
+ ['C1','B2','Instrument one-shots','hits'],
+ ['C3','A#4','Style phrases','style'],
+ ['B4','B4','Stop','stop',1]],
+ note:'White keys: verses C3–G3 (5 intensities), choruses A3–E4 (5), specials F4–A4 (3). Black keys: intros C#3 / D#3, fills F#3 / G#3 / A#3, endings C#4 / D#4, breakdowns F#4 / G#4 / A#4 (while held). Hold A#2 or B2 plus an instrument key to mute or unmute it. Stop position from the screenshot. Wheels: pitch up mutes kick, down mutes snare; mod softens the performance.'},
+{n:'Groovemate',m:'',img:[['gm-latigo','Latigo'],['gm-one','ONE']],t:'Screenshot (Latigo) + manual',z:[
+ ['C1','A#2','One shots','hits'],
+ ['C3','A#4','Style phrases','style'],
+ ['B4','B4','Stop','stop',1]],
+ note:'One shots (manual): quinto C1–E1, conga F1 / G1 / A1, maracas F#1 / G#1, clave A#1, tumba B1–D2, cabasa C#2 / D#2, cowbell E2 / F2 / G2, tambourine F#2 / G#2 / A#2, claps A2. Phrases use the same white / black split as Virtual Drummer. No kit selector: Mix Preset is the only sound selector. Wheels: pitch up lowers quinto, conga, cowbell; down lowers maracas, clave, cabasa; mod softens the performance.'},
+{n:'Beatmaker',m:'',img:[['bm-nemesis','Nemesis'],['bm-chromed','Chromed']],t:'Screenshot (Nemesis) + manual',z:[
+ ['C1','D3','16 hit pads','hits',0,'w',0],
+ ['C#1','A#2','10 loop pads','style',0,'b',1],
+ ['C#5','C#5','Stop (Off)','stop']],
+ note:'Loops: C#1 intro, D#1 fill, F#1 / G#1 verse, A#1 fill, C#2 / D#2 chorus, F#2 break, G#2 special, A#2 ending. Hits: C1 kick 1 up to D3 cymbal 3. Latch exists (sustain pedal works too). Timing varies by title: Swing, Quantize, Humanize (Chromed) or Slack (Nemesis). Wheels: pitch up mutes kick, down mutes snare; mod filters the highs. No Finisher.'},
+{n:'Symphonic Elements',m:'Strings, Brass',img:[['se-strings','Strings'],['se-brass','Brass']],t:'Screenshots + manual',z:[
+ ['C1','A#1','Phrases','style'],
+ ['B1','B1','Stop','stop'],
+ ['C2','B2','Bass notes','bass'],
+ ['C3','B4','Play range · chord','play',1]],
+ note:'Phrases on white keys, intensity rising left to right; Additions and End on the black keys. Bass notes set the note the bass part follows. Wheels: High/Low (pitch wheel, crossfades the two layers), Min/Max (mod wheel, decrescendo).'},
+{n:'Symphonic Elements',m:'Drums',img:[['se-drums','Drums']],t:'Screenshot + manual',z:[
+ ['C2','B2','Common phrases','common'],
+ ['C3','B3','Style phrases','style'],
+ ['C#4','D#4','Endings','style',0,'b',0,1],
+ ['E4','E4','Stop','stop']],
+ note:'Common phrases on C2–B2 white keys; black keys play one-shot sounds: Hits C#2 / D#2, Metals F#2 / G#2 / A#2. Style phrases 1–7 on C3–B3 white keys, additions on the black keys. SE Drums and SE PERRCS both have common phrases. Wheels: High/Low crossfades the layers; Min/Max is a decrescendo that can also drive the Finisher.'},
+{n:'USynth',m:'',img:[['us-core','Core'],['us-dust','Dust']],t:'Screenshot (Core) + manual',z:[
+ ['C1','B1','Control octave','keys'],
+ ['C2','C6','Notes','notes']],
+ note:'Control octave (sequencer on): white keys pick sequences of rising complexity; F#1 / G#1 / A#1 are ratchets (x2, x3, x4). The screenshot also shows mute and loop icons on C#1 / D#1 and a stop-like key on B1. With the sequencer off, C1–C6 all play notes. Arpeggios use all held notes; chord and phrase patterns transpose to the played note. Wheels: pitch bend (0–48 semitones), mod (assigned per preset).'},
+{n:'Subcraft',m:'',img:[['subcraft','Subcraft']],t:'Screenshot + manual (no note names)',z:[
+ ['C2','E2','Loops','style',1],
+ ['F2','B2','Pitches','keys',1],
+ ['C3','C5','Bass notes','play',1]],
+ note:'The manual gives no note names. Loops: four keys, three grooves getting busier plus a fill, and a Stop key. Pitches: three pitch-automation keys and a Kick one-shot key. The right side plays the bass. Ranges are read from the screenshot.'}
+];
+const TT={'Virtual Guitarist':'Titles seen: Sparkle 2, Iron 2, Silk 2','Virtual Bassist':'Title seen: Slap','Virtual Pianist':'Titles seen: Vibe, Nocturne','Virtual Drummer':'Title seen: Brute','Groovemate':'Title seen: Latigo','Beatmaker':'Titles seen: Nemesis, Chromed','Symphonic Elements':'Titles seen: Strings, Brass, Drums','USynth':'Titles seen: Core, Dust','Subcraft':'Title seen: Subcraft'};
+const PC={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+const WI=[0,null,1,null,2,3,null,4,null,5,null,6];
+const NW=50; // C0..C7 white keys
+const parse=s=>{const m=s.match(/^([A-G]#?)(\d)$/);return {pc:PC[m[1]],o:+m[2]}};
+const semi=s=>{const p=parse(s);return p.o*12+p.pc};
+const isB=pc=>WI[pc]===null;
+const span=s=>{const {pc,o}=parse(s);if(!isB(pc)){const w=o*7+WI[pc];return [w,w+1]}const c=o*7+WI[pc-1]+1;return [c-.32,c+.32]};
+const pct=x=>(x/NW*100).toFixed(3)+'%';
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keys=[];
+for(let o=0;o<=7;o++)for(let pc=0;pc<12;pc++){if(o===7&&pc>0)break;keys.push({o,pc,n:Object.keys(PC).find(k=>PC[k]===pc)+o})}
+const zoneFor=(z,k)=>{const s=k.o*12+k.pc;return z.find(q=>{const lane=q[5]||'a';if(q[0]===q[1])return false;if(lane==='w'&&isB(k.pc))return false;if(lane==='b'&&!isB(k.pc))return false;return s>=semi(q[0])&&s<=semi(q[1])})};
+const row=r=>{
+ const head=r.m?`<h3>${esc(r.m)}</h3>`:'';
+ const fig=r.img?`<div class="figs${r.img.length<2?' one':''}">${r.img.map(([f,c,n])=>`<figure><a href="m/${f}.jpg"><img${n?' class="nat"':''} src="m/${f}.jpg" alt="${esc(c)} plugin window" loading="lazy"></a><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>`:'';
+ if(!r.z)return `<section class="row">${head}<p class="none">${esc(r.note)}</p></section>`;
+ const bands=r.z.filter(q=>q[0]!==q[1]);const pins=r.z.filter(q=>q[0]===q[1]);
+ const nr=Math.max(0,...bands.map(q=>q[6]||0))+1;
+ const bh=bands.map(q=>{const a=span(q[0])[0],b=span(q[1])[1];const dk=DARK.has(q[3])?' dk':'';q=[...q];q[4]=0;const t=esc((q[4]?'~':'')+q[2]),top=(q[6]||0)*32;return `<div class="z${q[4]?' ap':''}${dk}" style="--c:${C[q[3]]};left:${pct(a)};width:${pct(b-a)};top:${top}px" title="${esc(q[0]+'–'+q[1]+': '+q[2])}">${q[7]?'':t}</div>`+(q[7]?`<div class="lab" style="left:calc(${pct(b)} + 6px);top:${top}px">${t}</div>`:'')}).join('');
+ const kh=keys.map(k=>{const [a,b]=span(k.n);const z=zoneFor(r.z,k);let bg='';if(z){const c=C[z[3]];bg=isB(k.pc)?`background:color-mix(in srgb,${c} 75%,#000)`:`background:color-mix(in srgb,${c} 38%,#fff)`}
+  return isB(k.pc)?`<div class="b" style="left:${pct(a)};width:${pct(b-a)};${bg}"></div>`:`<div class="w" style="left:${pct(a)};width:${pct(b-a)};${bg}">${k.pc===0?`<i>C${k.o}</i>`:''}</div>`}).join('');
+ const ph=pins.map(q=>{const [a,b]=span(q[0]);return `<div class="pin" style="left:${pct((a+b)/2)}">${esc(q[2])}<br><span style="font-weight:400;color:var(--mute)">${esc(q[0])}</span></div>`}).join('');
+ return `<section class="row">${head}${fig}<div class="scroll"><div class="kb"><div class="lanes" style="height:${nr*32-4}px">${bh}</div><div class="keys">${kh}</div><div class="pins" style="height:${pins.length?40:4}px">${ph}</div></div></div></section>`};
+const MC=['Player mode','Instrument mode','Direct play','Phrase selection','One\u2011shot hits','Sequencer','Common phrases','Chord interpretation'];
+// [name, ...dots in MC order (2 yes, 1 partly, 0 no), interpretation logic]
+const MR=[
+['Virtual Guitarist',2,2,0,2,0,0,2,2,'Held notes become a guitar chord (1 note: power chord, 2: interval, 3–4: chord), voiced per title; Key keeps it in key'],
+['Virtual Bassist',2,2,1,2,0,0,2,1,'Melodic on: the held chord or root note is recognized and melodic figures follow it, kept in Key. Melodic off: the phrase rhythm on exactly the notes you hold'],
+['Virtual Pianist',2,2,2,2,0,0,0,2,'Held notes are matched to a chord; with a Key set, single notes give richer in-key chords. A note well below the chord sets the left-hand bass. Chord Voicing: Simplified, Universal or Complex'],
+['Virtual Drummer',2,0,2,2,2,0,0,0,''],
+['Groovemate',2,0,2,2,2,0,0,0,''],
+['Beatmaker',2,0,2,2,2,0,0,0,''],
+['Symphonic Elements',2,0,1,2,1,0,1,1,'Strings, Brass: held notes are matched to a recorded chord; Bass Notes keys set the note the bass follows'],
+['USynth',1,1,2,1,0,2,0,0,'Sequencer follows held notes: arpeggios use all of them, chord and phrase patterns transpose to the played note'],
+['Subcraft',2,0,0,2,0,0,0,0,'Bass keys set the root note the loop follows']];
+const MT={'Virtual Guitarist':{3:'Instrument mode still voices chords and picks strings for you'},'Virtual Bassist':{3:'Instrument mode plays the notes you press; the engine only picks the string',8:'Melodic mode only'},'Virtual Pianist':{3:'Instrument mode'},'Virtual Drummer':{3:'Instrument one-shots'},'Groovemate':{3:'One shots'},'Beatmaker':{3:'Hit pads'},'Symphonic Elements':{3:'Drums only: Hits and Metals one-shots',5:'Drums only',7:'Drums only',8:'Strings, Brass'},'USynth':{1:'Sequencer on',2:'Sequencer off plays notes directly',3:'Sequencer off',4:'Sequence keys in the control octave'},'Subcraft':{3:'Bass keys set the loop\'s root note; direct playing not confirmed'}};
+document.getElementById('mh').innerHTML='<tr><th></th>'+MC.map(c=>`<th scope="col">${c}</th>`).join('')+'<th scope="col" class="lg">Interpretation logic</th></tr>';
+document.getElementById('mb').innerHTML=MR.map(r=>'<tr><th scope="row">'+r[0]+'</th>'+r.slice(1,-1).map((v,i)=>{const t=(MT[r[0]]||{})[i+1];return `<td${t?` title="${t}"`:''}>${v===2?'<i class="d"></i>':v===1?'<i class="d h"></i>':''}</td>`}).join('')+`<td class="lg">${esc(r.at(-1))}</td></tr>`).join('');
+const G=[];for(const r of S){const g=G.at(-1);if(g&&g.n===r.n)g.r.push(r);else G.push({n:r.n,r:[r]})}
+const lb=document.getElementById('lb'),lbi=document.getElementById('lbimg'),lbc=document.getElementById('lbcap');
+document.getElementById('rows').addEventListener('click',e=>{const a=e.target.closest('figure a');if(!a)return;e.preventDefault();lbi.src=a.getAttribute('href');lbi.alt=a.querySelector('img').alt;lbc.textContent=a.parentElement.querySelector('figcaption').textContent;try{lb.showModal()}catch(_){lb.setAttribute('open','')}});
+document.getElementById('lbx').addEventListener('click',()=>lb.close());
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+document.getElementById('rows').innerHTML=G.map(g=>`<div class="ser"><h2>${esc(g.n)}</h2>${g.r.map(row).join('')}</div>`).join('');
+}
+</script>
+</body>
+</html>
