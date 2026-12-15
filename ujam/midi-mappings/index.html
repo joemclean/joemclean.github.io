@@ -153,7 +153,7 @@ const S=[
  ['C3','A#4','Style phrases','style'],
  ['B4','B4','Stop','stop',1]],
  note:'White keys: verses C3–G3 (5 intensities), choruses A3–E4 (5), specials F4–A4 (3). Black keys: intros C#3 / D#3, fills F#3 / G#3 / A#3, endings C#4 / D#4, breakdowns F#4 / G#4 / A#4 (while held). Hold A#2 or B2 plus an instrument key to mute or unmute it. Stop position from the screenshot. Wheels: pitch up mutes kick, down mutes snare; mod softens the performance.'},
-{n:'Groovemate',m:'',img:[['gm-latigo','Latigo'],['gm-one','ONE']],t:'Screenshot (Latigo) + manual',z:[
+{n:'Groovemate',m:'',img:[['gm-latigo','Latigo']],t:'Screenshot (Latigo) + manual',z:[
  ['C1','A#2','One shots','hits'],
  ['C3','A#4','Style phrases','style'],
  ['B4','B4','Stop','stop',1]],
@@ -182,7 +182,7 @@ const S=[
 {n:'Subcraft',m:'',img:[['subcraft','Subcraft']],t:'Screenshot + manual (no note names)',z:[
  ['C2','E2','Loops','style',1],
  ['F2','B2','Pitches','keys',1],
- ['C3','C5','Bass notes','play',1]],
+ ['C3','C5','Play range','play',1]],
  note:'The manual gives no note names. Loops: four keys, three grooves getting busier plus a fill, and a Stop key. Pitches: three pitch-automation keys and a Kick one-shot key. The right side plays the bass. Ranges are read from the screenshot.'}
 ];
 const TT={'Virtual Guitarist':'Titles seen: Sparkle 2, Iron 2, Silk 2','Virtual Bassist':'Title seen: Slap','Virtual Pianist':'Titles seen: Vibe, Nocturne','Virtual Drummer':'Title seen: Brute','Groovemate':'Title seen: Latigo','Beatmaker':'Titles seen: Nemesis, Chromed','Symphonic Elements':'Titles seen: Strings, Brass, Drums','USynth':'Titles seen: Core, Dust','Subcraft':'Title seen: Subcraft'};
@@ -218,10 +218,10 @@ const MR=[
 ['Virtual Drummer',2,0,2,2,2,0,0,0,''],
 ['Groovemate',2,0,2,2,2,0,0,0,''],
 ['Beatmaker',2,0,2,2,2,0,0,0,''],
-['Symphonic Elements',2,0,1,2,1,0,1,1,'Strings, Brass: held notes are matched to a recorded chord; Bass Notes keys set the note the bass follows'],
+['Symphonic Elements',2,0,0,2,1,0,1,1,'Strings, Brass: held notes are matched to a recorded chord; Bass Notes keys set the note the bass follows'],
 ['USynth',1,1,2,1,0,2,0,0,'Sequencer follows held notes: arpeggios use all of them, chord and phrase patterns transpose to the played note'],
-['Subcraft',2,0,0,2,0,0,0,0,'Bass keys set the root note the loop follows']];
-const MT={'Virtual Guitarist':{3:'Instrument mode still voices chords and picks strings for you'},'Virtual Bassist':{3:'Instrument mode plays the notes you press; the engine only picks the string',8:'Melodic mode only'},'Virtual Pianist':{3:'Instrument mode'},'Virtual Drummer':{3:'Instrument one-shots'},'Groovemate':{3:'One shots'},'Beatmaker':{3:'Hit pads'},'Symphonic Elements':{3:'Drums only: Hits and Metals one-shots',5:'Drums only',7:'Drums only',8:'Strings, Brass'},'USynth':{1:'Sequencer on',2:'Sequencer off plays notes directly',3:'Sequencer off',4:'Sequence keys in the control octave'},'Subcraft':{3:'Bass keys set the loop\'s root note; direct playing not confirmed'}};
+['Subcraft',2,2,2,2,0,0,0,0,'Play-range keys set the root note the loop follows; with no loop triggered, they play the bass directly']];
+const MT={'Virtual Guitarist':{3:'Instrument mode still voices chords and picks strings for you'},'Virtual Bassist':{3:'Instrument mode plays the notes you press; the engine only picks the string',8:'Melodic mode only'},'Virtual Pianist':{3:'Instrument mode'},'Virtual Drummer':{3:'Instrument one-shots'},'Groovemate':{3:'One shots'},'Beatmaker':{3:'Hit pads'},'Symphonic Elements':{5:'Only a few titles, e.g. Drums: Hits and Metals',7:'Drums only',8:'Strings, Brass'},'USynth':{1:'Sequencer on',2:'Sequencer off plays notes directly',3:'Sequencer off',4:'Sequence keys in the control octave'},'Subcraft':{2:'No switch: Instrument mode is active whenever no loop is triggered',3:'Play range, whenever no loop is triggered'}};
 document.getElementById('mh').innerHTML='<tr><th></th>'+MC.map(c=>`<th scope="col">${c}</th>`).join('')+'<th scope="col" class="lg">Interpretation logic</th></tr>';
 document.getElementById('mb').innerHTML=MR.map(r=>'<tr><th scope="row">'+r[0]+'</th>'+r.slice(1,-1).map((v,i)=>{const t=(MT[r[0]]||{})[i+1];return `<td${t?` title="${t}"`:''}>${v===2?'<i class="d"></i>':v===1?'<i class="d h"></i>':''}</td>`}).join('')+`<td class="lg">${esc(r.at(-1))}</td></tr>`).join('');
 const G=[];for(const r of S){const g=G.at(-1);if(g&&g.n===r.n)g.r.push(r);else G.push({n:r.n,r:[r]})}
