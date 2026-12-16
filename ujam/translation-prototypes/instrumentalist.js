@@ -231,12 +231,12 @@ function dotsSVG(keys, base, wheels) {
   const S = 20, X0 = wheels ? 92 : 0, yW = 34, yB = 16;
   let out = '';
   if (wheels) {
-    const col = (x, lab, val, center) => {
-      let o = `<text x="${x}" y="52" text-anchor="middle" font-size="8" fill="#555">${lab}</text>`;
-      for (let i = 0; i < 5; i++) { const y = 40 - i * 8, lit = center ? i === Math.round(val * 4) : i < Math.round(val * 5); o += `<circle cx="${x}" cy="${y}" r="3" fill="${lit ? '#111' : '#fff'}" stroke="#111" stroke-width=".8"/>`; }
-      return o;
+    const col = (x, tip, val, center) => {
+      let o = `<g><title>${tip}</title>`;
+      for (let i = 0; i < 5; i++) { const y = 37 - i * 6, lit = center ? i === Math.round(val * 4) : i < Math.round(val * 5); o += `<circle cx="${x}" cy="${y}" r="2" fill="${lit ? '#666' : '#fff'}" stroke="#999" stroke-width=".8"/>`; }
+      return o + '</g>';
     };
-    out += col(12, 'PB', s.modX, true) + col(30, 'MW', s.modY, false);
+    out += col(22, 'Pitch wheel', s.modX, true) + col(32, 'Mod wheel', s.modY, false);
   }
   for (const k of keys) {
     const ext = typeof k === 'object' ? k.ext : k, p = kpos(ext, base), cx = X0 + (p.x + (wheels ? 2.4 : 0)) * S, cy = p.blk ? yB : yW;
@@ -253,10 +253,10 @@ function dotsSVG(keys, base, wheels) {
 function renderDots() {
   const lk = []; for (let m = 34; m < E.H_LO; m++) lk.push(E.BYEXT[m] || m);
   const r = dotsSVG(lk, 36, true);
-  $('in-rdots').setAttribute('viewBox', `0 0 ${f1(r.w)} 56`); $('in-rdots').style.width = f1(r.w * 1.3) + 'px'; $('in-rdots').innerHTML = r.out;
+  $('in-rdots').setAttribute('viewBox', `0 0 ${f1(r.w)} 44`); $('in-rdots').style.width = f1(r.w * 1.3) + 'px'; $('in-rdots').innerHTML = r.out;
   const hk = []; for (let m = E.H_LO; m <= E.H_HI; m++) hk.push(m);
   const h = dotsSVG(hk, E.H_LO, false);
-  $('in-hdots').setAttribute('viewBox', `0 0 ${f1(h.w)} 56`); $('in-hdots').style.width = f1(h.w * 1.3) + 'px'; $('in-hdots').innerHTML = h.out;
+  $('in-hdots').setAttribute('viewBox', `0 0 ${f1(h.w)} 44`); $('in-hdots').style.width = f1(h.w * 1.3) + 'px'; $('in-hdots').innerHTML = h.out;
   $('in-hdots').style.opacity = E.inst().pitched ? '' : '.35';
 }
 
