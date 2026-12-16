@@ -16,8 +16,6 @@ const DEF = {part:'roll', art:'both', time:'scroll', ahead:'ghost', ctx:'lanes',
 let v = {...DEF};
 try { const sv = JSON.parse(localStorage.getItem('uj-composer') || '{}'); for (const k in DEF) if (VAR.find(x => x[0] === k)[3].some(o => o[0] === sv[k])) v[k] = sv[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem('uj-composer', JSON.stringify(v)); } catch (e) {} };
-const KEYOPTS = [];
-['maj','min'].forEach(mo => E.NN.forEach((n, i) => KEYOPTS.push([i + '-' + mo, n + (mo === 'maj' ? ' major' : ' minor')])));
 
 root.innerHTML = `
 <div class="plug">
@@ -31,12 +29,11 @@ root.innerHTML = `
   <div class="readout"><span class="cap">Composing</span><b id="co-out"></b></div>
  </div>
  <div class="hero"><svg id="co-hero" viewBox="0 0 1000 300" role="img" aria-label="The composed part"></svg></div>
- <div class="row crow">
-  <select class="bank" id="co-bank" aria-label="Pattern bank"></select>
-  <label class="chk"><input id="co-latch" type="checkbox"> Latch</label>
-  <label class="chk"><input id="co-lock" type="checkbox"> Lock to</label>
-  <select id="co-key" aria-label="Key">${KEYOPTS.map(([val, t]) => `<option value="${val}">${t}</option>`).join('')}</select>
-  <label class="chk"><input id="co-daw" type="checkbox"> Follow song chords</label>
+ <div class="row flds crow">
+  <div class="fld"><span class="cap">Style</span><select class="bank" aria-label="Style"></select></div>
+  <div class="fld"><span class="cap">Latch</span><label class="chk"><input id="co-latch" type="checkbox"> Hold chords</label></div>
+  <div class="fld"><span class="cap">Key lock</span><select class="key" aria-label="Key lock"></select></div>
+  <div class="fld"><span class="cap">DAW chords</span><label class="chk"><input id="co-daw" type="checkbox"> Follow song</label></div>
  </div>
  <svg class="cin" id="co-in" role="group" aria-label="Input keys and wheels"></svg>
 </div>
@@ -272,8 +269,8 @@ function renderInput() {
   }
   // wheels
   [['x','PB',s.modX],['y','MW',s.modY]].forEach(([ax, lab, val], j) => {
-    const x = 14 + j * 28;
-    o += `<g data-wheel="${ax}"><title>${ax === 'x' ? 'Pitch wheel' : 'Mod wheel'}</title><rect x="${x}" y="16" width="16" height="56" rx="8" fill="#fff" stroke="#111"/><circle cx="${x + 8}" cy="${f1(66 - val * 44)}" r="6" fill="#111"/></g>`;
+    const x = 16 + j * 22;
+    o += `<g data-wheel="${ax}"><title>${ax === 'x' ? 'Pitch wheel' : 'Mod wheel'}</title><rect x="${x}" y="16" width="12" height="56" rx="6" fill="#fff" stroke="#111"/><circle cx="${x + 6}" cy="${f1(66 - val * 44)}" r="4.5" fill="#111"/></g>`;
   });
   const draw = (m, blk) => {
     const held = s.down.has(m), lat = s.ckeys.has(m) && !held, f = E.BYEXT[m];
@@ -302,7 +299,7 @@ function renderHeader() {
   $('co-rin').textContent = (i.cur || s.loop) ? E.BYID[i.cur || s.loop].label : 'None';
   $('co-hin').textContent = !I.pitched ? 'Not used' : c ? c.name : 'None';
   $('co-out').textContent = I.name;
-  $('co-key').value = s.tonic + '-' + s.mode; $('co-lock').checked = s.keyLock; $('co-daw').checked = s.daw; $('co-latch').checked = s.latch;
+  $('co-daw').checked = s.daw; $('co-latch').checked = s.latch;
 }
 function render() {
   if (s.inst !== lastInst) { lastInst = s.inst; reset(); frozen = null; }
@@ -321,8 +318,6 @@ $('co-in').addEventListener('pointerdown', e => {
 $('co-in').addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (typeof p === 'string') wheelAt(e, p[1]); });
 const up = e => { const x = ptr.get(e.pointerId); if (x == null) return; ptr.delete(e.pointerId); if (typeof x === 'number') E.release(x); };
 $('co-in').addEventListener('pointerup', up); $('co-in').addEventListener('pointercancel', up);
-$('co-key').addEventListener('change', e => { const [t, m] = e.target.value.split('-'); s.tonic = +t; E.set('mode', m); });
-$('co-lock').addEventListener('change', e => E.set('keyLock', e.target.checked));
 $('co-latch').addEventListener('change', e => { if (e.target.checked !== s.latch) { E.press(E.BYID.latch.ext, 'ui'); E.release(E.BYID.latch.ext); } });
 $('co-daw').addEventListener('change', e => E.set('daw', e.target.checked));
 $('co-vars').addEventListener('change', e => { const n = e.target.name; if (!n || !n.startsWith('co-')) return; v[n.slice(3)] = e.target.value; save(); render(); });

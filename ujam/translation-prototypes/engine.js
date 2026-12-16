@@ -409,6 +409,16 @@ function bankSel(el) {
   el.value = s.bank;
 }
 
+// Key lock dropdown: "Off" or a key.
+function keySel(el) {
+  if (!el.dataset.sig) { el.innerHTML = '<option value="off">Off</option>' + ['maj','min'].map(mo => NN.map((n, i) => `<option value="${i}-${mo}">${n} ${mo === 'maj' ? 'major' : 'minor'}</option>`).join('')).join(''); el.dataset.sig = '1'; }
+  el.value = s.keyLock ? s.tonic + '-' + s.mode : 'off';
+}
+function setKey(val) {
+  if (val === 'off') return set('keyLock', false);
+  const [t, m] = val.split('-'); s.tonic = +t; s.mode = m; set('keyLock', true);
+}
+
 // ---------- computer keyboard + MIDI ----------
 const KEYS = {KeyZ:60,KeyS:61,KeyX:62,KeyD:63,KeyC:64,KeyV:65,KeyG:66,KeyB:67,KeyH:68,KeyN:69,KeyJ:70,KeyM:71,Comma:72,KeyL:73,Period:74,Semicolon:75,Slash:76,
  Digit1:'v1',Digit2:'v2',Digit3:'v3',Digit4:'v4',Digit5:'v5',Digit6:'c1',Digit7:'c2',Digit8:'c3',Digit9:'c4',Digit0:'c5',
@@ -435,5 +445,5 @@ try {
   }).catch(() => {});
 } catch (e) {}
 
-return {NN, nm, num, isBlack, pcOf, SLOTS, FN, BYID, BYEXT, INST, H_LO, H_HI, s, on, press, release, releaseAll, set, route, info, chordAt, KEYS, pattern, stepDur:sd, now, inst, plan, bankSel};
+return {NN, nm, num, isBlack, pcOf, SLOTS, FN, BYID, BYEXT, INST, H_LO, H_HI, s, on, press, release, releaseAll, set, route, info, chordAt, KEYS, pattern, stepDur:sd, now, inst, plan, bankSel, keySel, setKey};
 })();

@@ -15,8 +15,6 @@ let v = {...DEF};
 try { const saved = JSON.parse(localStorage.getItem('uj-safe-plus') || '{}'); for (const k in DEF) if (saved[k] && VAR.find(x => x[0] === k)[2].some(o => o[0] === saved[k])) v[k] = saved[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem('uj-safe-plus', JSON.stringify(v)); } catch (e) {} };
 
-const KEYOPTS = [];
-['maj','min'].forEach(mo => E.NN.forEach((n, i) => KEYOPTS.push([i + '-' + mo, n + (mo === 'maj' ? ' major' : ' minor')])));
 
 root.innerHTML = `
 <div class="plug">
@@ -25,19 +23,18 @@ root.innerHTML = `
  <div class="split">
   <div class="side ph">
    <h3 class="mod">Rhythm</h3>
-   <div class="row">
-    <select class="bank" aria-label="Pattern bank"></select>
-    <div class="readout"><span class="cap">Active phrase</span><b id="sp-act"></b></div>
+   <div class="row flds">
+    <div class="fld"><span class="cap">Style</span><select class="bank" aria-label="Style"></select></div>
+    <div class="fld"><span class="cap">Active phrase</span><b class="w-ph" id="sp-act"></b></div>
    </div>
    <svg class="kb left" id="sp-ph" role="group" aria-label="Phrase keys"></svg>
   </div>
   <div class="side hm">
    <h3 class="mod">Harmony</h3>
-   <div class="row">
-    <select id="sp-key" aria-label="Key">${KEYOPTS.map(([val, t]) => `<option value="${val}">${t}</option>`).join('')}</select>
-    <label class="chk"><input id="sp-lock" type="checkbox"> Key lock</label>
-    <label class="chk"><input id="sp-daw" type="checkbox"> DAW chords</label>
-    <div class="readout"><span class="cap">Active chord</span><b id="sp-chord"></b></div>
+   <div class="row flds">
+    <div class="fld"><span class="cap">Active chord</span><b class="w-ch" id="sp-chord"></b></div>
+    <div class="fld"><span class="cap">Key lock</span><select class="key" aria-label="Key lock"></select></div>
+    <div class="fld"><span class="cap">DAW chords</span><label class="chk"><input id="sp-daw" type="checkbox"> Follow song</label></div>
    </div>
    <svg class="kb right" id="sp-hm" role="group" aria-label="Chord keys"></svg>
   </div>
@@ -166,8 +163,16 @@ function renderPh() {
     if (v.prog === 'outline') prog = `<path id="sp-pp" d="${G0.d}"${tr} fill="none" stroke="#111" stroke-width="5" pathLength="100" stroke-dasharray="0 100" pointer-events="none"/>`;
     if (v.prog === 'bar') prog = `<rect x="${f1(G.x)}" y="${f1(G.y + G.h + 3)}" width="${f1(G.w)}" height="5" fill="#fff" stroke="#111" stroke-width=".75"/><rect id="sp-pp" x="${f1(G.x)}" y="${f1(G.y + G.h + 3)}" width="0" height="5" fill="#111"/>`;
   }
-  fitSvg(ph, LW, VH);
-  ph.innerHTML = DEFS + back + keys + prog + top;
+  fitSvg(ph, WX + LW, VH);
+  ph.innerHTML = DEFS + wheels(T) + `<g transform="translate(${WX} 0)">` + back + keys + prog + top + '</g>';
+}
+// Pitch and mod wheels, left of the latch key.
+const WX = 46, WH = 56;
+const wheelY = T => T + H - WH;
+function wheels(T) {
+  const y = wheelY(T);
+  return [['x', s.modX], ['y', s.modY]].map(([ax, val], j) => { const x = 4 + j * 20;
+    return `<g data-wheel="${ax}"><title>${ax === 'x' ? 'Pitch wheel' : 'Mod wheel'}</title><rect x="${x}" y="${y}" width="12" height="${WH}" rx="6" fill="#fff" stroke="#111"/><circle cx="${x + 6}" cy="${f1(y + 50 - val * 44)}" r="4.5" fill="#111"/></g>`; }).join('');
 }
 function routeText(k, m, T) {
   const yb = T + H + 26;
@@ -213,23 +218,25 @@ function renderActive() {
   updProg(i.p || 0);
   return i;
 }
-function syncControls() { $('sp-key').value = s.tonic + '-' + s.mode; $('sp-lock').checked = s.keyLock; $('sp-daw').checked = s.daw; }
+function syncControls() { $('sp-daw').checked = s.daw; }
 function render() { renderPh(); renderHm(); renderActive(); syncControls(); }
 
 // ---------- events ----------
 function pointerKeys(svg) {
   const ptr = new Map();
+  const wheelAt = (e, ax) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    E.set(ax === 'x' ? 'modX' : 'modY', Math.max(0, Math.min(1, (wheelY(vt().T) + 50 - q.y) / 44))); };
   svg.addEventListener('pointerdown', e => {
-    const g = e.target.closest('[data-x]'); if (!g) return;
+    const w = e.target.closest('[data-wheel]'), g = e.target.closest('[data-x]'); if (!w && !g) return;
     e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+    if (w) { ptr.set(e.pointerId, w.dataset.wheel); wheelAt(e, w.dataset.wheel); return; }
     const x = +g.dataset.x; ptr.set(e.pointerId, x); E.press(x, 'ui');
   });
-  const up = e => { const x = ptr.get(e.pointerId); if (x == null) return; ptr.delete(e.pointerId); E.release(x); };
+  svg.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (typeof p === 'string') wheelAt(e, p); });
+  const up = e => { const x = ptr.get(e.pointerId); if (x == null) return; ptr.delete(e.pointerId); if (typeof x === 'number') E.release(x); };
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
 }
 pointerKeys(ph); pointerKeys(hm);
-$('sp-key').addEventListener('change', e => { const [t, m] = e.target.value.split('-'); s.tonic = +t; E.set('mode', m); });
-$('sp-lock').addEventListener('change', e => E.set('keyLock', e.target.checked));
 $('sp-daw').addEventListener('change', e => E.set('daw', e.target.checked));
 $('sp-vars').addEventListener('change', e => { const n = e.target.name; if (!n || !n.startsWith('sp-')) return; v[n.slice(3)] = e.target.value; save(); render(); });
 

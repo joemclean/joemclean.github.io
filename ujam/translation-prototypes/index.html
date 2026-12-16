@@ -47,11 +47,20 @@ function sync() {
   $('p-midi').textContent = s.midi ? 'MIDI in: ' + s.midi : '';
   main.querySelectorAll('.ptitle').forEach(el => el.textContent = I.name + ' ' + I.title);
   main.querySelectorAll('select.bank').forEach(UJ.bankSel);
+  main.querySelectorAll('select.key').forEach(UJ.keySel);
+  main.querySelectorAll('.fld select').forEach(fitSel);
+}
+// Size a borderless dropdown to its current value so the caret sits right after it.
+const ctx = document.createElement('canvas').getContext('2d');
+function fitSel(el) {
+  const cs = getComputedStyle(el), o = el.selectedOptions[0]; if (!o) return;
+  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  el.style.width = Math.ceil(ctx.measureText(o.text).width + parseFloat(cs.paddingRight) + 2) + 'px';
 }
 $('p-inst').addEventListener('change', e => UJ.set('inst', e.target.value));
 $('p-snd').addEventListener('change', e => UJ.set('sound', e.target.checked));
 $('p-bpm').addEventListener('change', e => UJ.set('tempo', Math.max(60, Math.min(180, +e.target.value || 100))));
-main.addEventListener('change', e => { if (e.target.matches('select.bank')) UJ.set('bank', +e.target.value); });
+main.addEventListener('change', e => { if (e.target.matches('select.bank')) UJ.set('bank', +e.target.value); if (e.target.matches('select.key')) UJ.setKey(e.target.value); });
 UJ.on('change', sync);
 addEventListener('hashchange', show);
 show();

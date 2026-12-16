@@ -13,8 +13,6 @@ const DEF = {rv:'play', hv:'series'};
 let v = {...DEF};
 try { const sv = JSON.parse(localStorage.getItem('uj-instrumentalist') || '{}'); for (const k in DEF) if (VAR.find(x => x[0] === k)[3].some(o => o[0] === sv[k])) v[k] = sv[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem('uj-instrumentalist', JSON.stringify(v)); } catch (e) {} };
-const KEYOPTS = [];
-['maj','min'].forEach(mo => E.NN.forEach((n, i) => KEYOPTS.push([i + '-' + mo, n + (mo === 'maj' ? ' major' : ' minor')])));
 
 const ORDER = ['i1','i2','v1','v2','v3','v4','v5','c1','c2','c3','c4','c5','s1','s2','s3','b1','b2','b3','f1','f2','f3','stop'];
 const GROUPS = []; ORDER.forEach(id => { const sl = E.BYID[id], g = GROUPS[GROUPS.length - 1]; if (g && g.sec === sl.sec) g.ids.push(id); else GROUPS.push({sec:sl.sec, ids:[id]}); });
@@ -29,9 +27,9 @@ root.innerHTML = `
  <div class="split">
   <div class="side ph">
    <h3 class="mod">Rhythm</h3>
-   <div class="row">
-    <select class="bank" id="in-bank" aria-label="Pattern bank"></select>
-    <div class="readout"><span class="cap">Active phrase</span><b id="in-act"></b></div>
+   <div class="row flds">
+    <div class="fld"><span class="cap">Style</span><select class="bank" aria-label="Style"></select></div>
+    <div class="fld"><span class="cap">Active phrase</span><b class="w-ph" id="in-act"></b></div>
    </div>
    <div class="rbody">
     <div class="xy"><svg id="in-xy" viewBox="0 0 150 150" tabindex="0" role="slider" aria-label="Mod and pitch wheel pad"></svg></div>
@@ -41,11 +39,10 @@ root.innerHTML = `
   </div>
   <div class="side hm">
    <h3 class="mod">Harmony</h3>
-   <div class="row">
-    <label class="chk"><input id="in-daw" type="checkbox"> Follow song</label>
-    <label class="chk"><input id="in-lock" type="checkbox"> Lock to</label>
-    <select id="in-key" aria-label="Key">${KEYOPTS.map(([val, t]) => `<option value="${val}">${t}</option>`).join('')}</select>
-    <div class="readout"><span class="cap">Active chord</span><b id="in-chord">None</b></div>
+   <div class="row flds">
+    <div class="fld"><span class="cap">Active chord</span><b class="w-ch" id="in-chord"></b></div>
+    <div class="fld"><span class="cap">Key lock</span><select class="key" aria-label="Key lock"></select></div>
+    <div class="fld"><span class="cap">DAW chords</span><label class="chk"><input id="in-daw" type="checkbox"> Follow song</label></div>
    </div>
    <div class="hview" id="in-hv"></div>
    <svg class="dots right" id="in-hdots" role="group" aria-label="Input: harmony zone keys"></svg>
@@ -380,7 +377,7 @@ function renderHV(force) {
 function renderHeader() {
   const I = E.inst(), c = E.chordAt();
   $('in-chord').textContent = !I.pitched ? 'Not used' : c ? c.name : 'None';
-  $('in-key').value = s.tonic + '-' + s.mode; $('in-lock').checked = s.keyLock; $('in-daw').checked = s.daw;
+  $('in-daw').checked = s.daw;
 }
 function renderActive(i) { const id = i.cur || s.loop; $('in-act').textContent = id ? E.BYID[id].label : 'None'; }
 function render() { renderRV(); renderXY(); renderDots(); renderHeader(); renderHV(true); }
@@ -408,8 +405,6 @@ function dialAt(e) {
   if (id !== s.loop || !s.cur) { const ext = E.BYID[id].ext; E.press(ext, 'ui'); E.release(ext); }
 }
 pointerKeys($('in-rv')); pointerKeys($('in-rdots')); pointerKeys($('in-hdots')); pointerKeys($('in-hv'));
-$('in-key').addEventListener('change', e => { const [t, m] = e.target.value.split('-'); s.tonic = +t; E.set('mode', m); });
-$('in-lock').addEventListener('change', e => E.set('keyLock', e.target.checked));
 $('in-daw').addEventListener('change', e => E.set('daw', e.target.checked));
 $('in-vars').addEventListener('change', e => { const n = e.target.name; if (!n || !n.startsWith('in-')) return; v[n.slice(3)] = e.target.value; save(); render(); });
 

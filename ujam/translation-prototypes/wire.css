@@ -35,7 +35,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:#111;
 svg.kb{display:block;max-width:100%;height:auto;margin-top:auto;padding-top:6px;touch-action:none;user-select:none;-webkit-user-select:none}
 svg.kb.left{margin-left:auto}
 svg.kb.right{margin-right:auto}
-svg.kb [data-x]{cursor:pointer}
+svg.kb [data-x],svg.kb [data-wheel]{cursor:pointer}
 .vars{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:16px}
 fieldset{border:1px solid var(--ln);margin:0;padding:6px 12px 8px}
 legend{font-weight:600;padding:0 4px;font-size:14px}
@@ -48,7 +48,7 @@ fieldset label{display:inline-flex;align-items:center;gap:6px;min-height:36px;ma
 .xy svg{display:block;width:150px;height:150px;touch-action:none;cursor:crosshair;border:0}
 .rview{flex:1 1 0}
 .rview svg,.hview svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
-.rview [data-x],.rview [data-bank],.rview [data-dial],.hview [data-x]{cursor:pointer}
+.rview [data-x],.rview [data-bank],.rview [data-player],.rview [data-dial],.hview [data-x]{cursor:pointer}
 svg.dots{display:block;max-width:100%;height:auto;margin-top:auto;padding-top:10px;touch-action:none;user-select:none;-webkit-user-select:none}
 svg.dots.left{margin-left:auto;margin-right:-12px}
 svg.dots.right{margin-right:auto;margin-left:-12px}
@@ -64,3 +64,14 @@ svg.cin{display:block;width:calc(100% - 24px);height:auto;margin:4px 12px 10px;t
 svg.cin [data-x],svg.cin [data-wheel]{cursor:pointer}
 .cflow .readout .sub{white-space:normal}
 .hero{padding-top:4px}
+/* Caption-over-value fields */
+.row.flds{gap:6px 32px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;align-items:flex-start}
+.fld .cap{font-size:12px;line-height:1.3;margin:0}
+.fld b,.fld select,.fld label.chk{font-size:16px;font-weight:600;line-height:24px;height:24px;color:#111}
+.fld b{display:block}
+.fld b{white-space:nowrap}
+.fld b.w-ph{min-width:7.5em}
+.fld b.w-ch{min-width:4.5em}
+.fld select{appearance:none;-webkit-appearance:none;border:0;padding:0 18px 0 0;min-height:0;cursor:pointer;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23111' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 2px center}
+.fld label.chk{min-height:0}
