@@ -42,12 +42,10 @@ root.innerHTML = `
   <div class="side hm">
    <h3 class="mod">Harmony</h3>
    <div class="row">
-    <div class="readout"><span class="cap">Active chord</span><b id="in-chord">None</b><span class="sub" id="in-csrc"></span></div>
-   </div>
-   <div class="row">
     <label class="chk"><input id="in-daw" type="checkbox"> Follow song</label>
     <label class="chk"><input id="in-lock" type="checkbox"> Lock to</label>
     <select id="in-key" aria-label="Key">${KEYOPTS.map(([val, t]) => `<option value="${val}">${t}</option>`).join('')}</select>
+    <div class="readout"><span class="cap">Active chord</span><b id="in-chord">None</b></div>
    </div>
    <div class="hview" id="in-hv"></div>
    <svg class="dots right" id="in-hdots" role="group" aria-label="Input: harmony zone keys"></svg>
@@ -149,15 +147,21 @@ function viewSeq() {
 }
 
 function figure(cx, cy, on) { const st = `fill="${on ? '#111' : '#fff'}" stroke="#111" stroke-width="2"`; return `<circle cx="${cx}" cy="${cy - 18}" r="11" ${st}/><path d="M${cx - 20} ${cy + 22}a20 20 0 0 1 40 0Z" ${st}/>`; }
+let player = 0;
 function viewPerformer() {
   let out = '', prog = '';
-  E.inst().banks.forEach((p, i) => { const cx = 30 + i * 56, on = s.bank === i; out += `<g data-bank="${i}"><title>${esc(p)}</title><rect x="${cx - 26}" y="30" width="52" height="96" fill="#fff" stroke="#111" stroke-width="${on ? 3 : 1}"/>${figure(cx, 74, on)}<text x="${cx}" y="112" text-anchor="middle" font-size="9" font-weight="${on ? 700 : 400}">${esc(p.split(' ')[0])}</text><text x="${cx}" y="122" text-anchor="middle" font-size="9" font-weight="${on ? 700 : 400}">${esc(p.split(' ').slice(1).join(' '))}</text></g>`; });
+  const nb = E.inst().banks.length;
+  if (player % nb !== s.bank) player = s.bank;
+  for (let i = 0; i < 9; i++) {
+    const x = 4 + (i % 3) * 64, y = 2 + Math.floor(i / 3) * 68, on = player === i;
+    out += `<g data-player="${i}"><rect x="${x}" y="${y}" width="58" height="62" fill="#fff" stroke="#111" stroke-width="${on ? 3 : 1}"/>${figure(x + 29, y + 34, on)}</g>`;
+  }
   const colW = (RW - 200) / GROUPS.length;
   GROUPS.forEach((g, gi) => {
     const cx = 200 + (gi + .5) * colW;
     g.ids.forEach((id, j) => {
-      const k = E.BYID[id], r = id === 'stop' ? 9 : 7 + 9 * k.int, cy = 34 + j * 34, play = id === s.cur, sel = id === s.loop, dn = s.down.has(k.ext);
-      out += `<g data-x="${k.ext}"><title>${esc(k.label)}</title><circle cx="${f1(cx)}" cy="${cy}" r="${f1(r)}" fill="${dn ? '#888' : sel ? '#111' : '#fff'}" stroke="#111" stroke-width="${play ? 3 : 1.5}"/>${id === 'stop' ? `<rect x="${f1(cx - 4)}" y="${cy - 4}" width="8" height="8" fill="#111"/>` : `<text x="${f1(cx)}" y="${cy + 4}" text-anchor="middle" font-size="10" fill="${sel ? '#fff' : '#111'}">${k.n}</text>`}</g>`;
+      const k = E.BYID[id], r = 11, cy = 34 + j * 34, play = id === s.cur, sel = id === s.loop, dn = s.down.has(k.ext);
+      out += `<g data-x="${k.ext}"><title>${esc(k.label)}</title><circle cx="${f1(cx)}" cy="${cy}" r="${f1(r)}" fill="${dn ? '#888' : sel ? '#111' : '#fff'}" stroke="#111" stroke-width="${play ? 3 : 1.5}"/>${id === 'stop' ? `<rect x="${f1(cx - 4)}" y="${cy - 4}" width="8" height="8" fill="#111"/>` : ''}</g>`;
       if (play && !E.info().waiting) prog = ring(cx, cy, r + 5);
     });
     out += `<text x="${f1(cx)}" y="208" text-anchor="middle" font-size="10">${g.sec === 'Breakdown' ? 'Break' : g.sec}</text>`;
@@ -376,7 +380,6 @@ function renderHV(force) {
 function renderHeader() {
   const I = E.inst(), c = E.chordAt();
   $('in-chord').textContent = !I.pitched ? 'Not used' : c ? c.name : 'None';
-  $('in-csrc').textContent = !I.pitched || !c ? '' : c.how === 'DAW chord track' ? 'from the song' : (s.held.size ? 'held' : 'latched');
   $('in-key').value = s.tonic + '-' + s.mode; $('in-lock').checked = s.keyLock; $('in-daw').checked = s.daw;
 }
 function renderActive(i) { const id = i.cur || s.loop; $('in-act').textContent = id ? E.BYID[id].label : 'None'; }
@@ -387,6 +390,7 @@ function pointerKeys(el) {
   const ptr = new Map();
   el.addEventListener('pointerdown', e => {
     const b = e.target.closest('[data-bank]'); if (b) { E.set('bank', +b.dataset.bank); return; }
+    const pl = e.target.closest('[data-player]'); if (pl) { player = +pl.dataset.player; E.set('bank', player % E.inst().banks.length); renderRV(); return; }
     const d = e.target.closest('[data-dial]'); if (d) { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {} ptr.set(e.pointerId, 'dial'); dialAt(e); return; }
     const g = e.target.closest('[data-x]'); if (!g) return;
     e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {}
