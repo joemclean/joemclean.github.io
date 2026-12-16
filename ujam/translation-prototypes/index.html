@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Translation layer prototypes</title>
+<meta name="claude:search" content="Black-and-white wireframe prototypes of a music plugin's keyboard interface, where phrase keys pick song parts and chord keys set the harmony. Every prototype plays sound: click the keys, type on the computer keyboard or use a MIDI keyboard, and switch instruments to see the same keys routed to different internal layouts. Variant pickers compare key shapes, selection styles and loop progress indicators.">
+<link rel="stylesheet" href="wire.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>MIDI translation layer: interface prototypes</h1>
+<p>Wireframes for one universal view of the layer that maps every UJAM instrument onto the same keys. Each prototype plays: click the keys, type on your computer keyboard, or use a MIDI keyboard where the browser allows it. Switch the instrument and the keys stay the same.</p>
+<nav class="tabs" id="tabs" aria-label="Concepts"></nav>
+<div class="proto">
+ <label><span class="cap">Instrument</span><select id="p-inst"></select></label>
+ <label><span class="cap">Tempo</span><input id="p-bpm" type="number" min="60" max="180" step="1"></label>
+ <label class="chk"><input id="p-snd" type="checkbox"> Sound</label>
+ <span class="cap" id="p-midi"></span>
+</div>
+</div></header>
+<main class="wrap" id="main"></main>
+<script src="engine.js"></script>
+<script src="safe-plus.js"></script>
+<script src="instrumentalist.js"></script>
+<script src="composer.js"></script>
+<script>
+{
+const C = window.CONCEPTS || [];
+const tabs = document.getElementById('tabs'), main = document.getElementById('main');
+let stop = null;
+function show() {
+  const id = location.hash.slice(1), c = C.find(x => x.id === id) || C[0];
+  tabs.innerHTML = C.map(x => `<a href="#${x.id}"${x === c ? ' class="on" aria-current="page"' : ''}>${x.n} · ${x.title}</a>`).join('');
+  if (stop) stop();
+  UJ.releaseAll();
+  main.innerHTML = '';
+  stop = c.mount(main);
+  sync();
+}
+const $ = id => document.getElementById(id);
+$('p-inst').innerHTML = Object.entries(UJ.INST).map(([id, i]) => `<option value="${id}">${i.name} ${i.title}</option>`).join('');
+function sync() {
+  const s = UJ.s, I = UJ.inst();
+  $('p-inst').value = s.inst; $('p-snd').checked = s.sound;
+  if (document.activeElement !== $('p-bpm')) $('p-bpm').value = s.tempo;
+  $('p-midi').textContent = s.midi ? 'MIDI in: ' + s.midi : '';
+  main.querySelectorAll('.ptitle').forEach(el => el.textContent = I.name + ' ' + I.title);
+  main.querySelectorAll('select.bank').forEach(UJ.bankSel);
+}
+$('p-inst').addEventListener('change', e => UJ.set('inst', e.target.value));
+$('p-snd').addEventListener('change', e => UJ.set('sound', e.target.checked));
+$('p-bpm').addEventListener('change', e => UJ.set('tempo', Math.max(60, Math.min(180, +e.target.value || 100))));
+main.addEventListener('change', e => { if (e.target.matches('select.bank')) UJ.set('bank', +e.target.value); });
+UJ.on('change', sync);
+addEventListener('hashchange', show);
+show();
+}
+</script>
+</body>
+</html>

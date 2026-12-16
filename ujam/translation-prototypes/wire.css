@@ -1,0 +1,66 @@
+/* Wireframe: no visual style on purpose. Black lines, white ground, greys for state. */
+:root{color-scheme:light;--ln:#111;--mid:#666;--lt:#d4d4d4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#fff;color:#111}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:600}
+h2{font-size:20px;line-height:1.2;margin:0 0 4px;font-weight:600}
+p{margin:0 0 8px;max-width:75ch}
+.wrap{max-width:1320px;margin:0 auto;padding:16px}
+.top{border-bottom:1px solid var(--ln)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tabs a,.tabs span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--ln);color:#111;text-decoration:none}
+.tabs a.on{background:#111;color:#fff}
+.tabs span{border-style:dashed;color:var(--mid)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #111;outline-offset:2px}
+.proto{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px}
+.plug{border:2px solid var(--ln);margin-top:16px;background:#fff;aspect-ratio:16/9;display:flex;flex-direction:column}
+.ptitle{padding:10px 14px 8px;font-size:16px;font-weight:600}
+.pspace{flex:1 1 auto;min-height:48px;margin:0 14px 14px;border:1px solid #999}
+.plug > :last-child{margin-top:0}
+.split{display:flex;border-top:1px solid var(--ln)}
+.side{padding:10px 12px 12px;flex:1 1 0;display:flex;flex-direction:column}
+.side.ph{flex-grow:663;border-right:1px solid var(--ln)}
+.side.hm{flex-grow:562}
+@media(max-width:900px){.split{flex-direction:column}.side.ph{border-right:0;border-bottom:1px solid var(--ln)}}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;min-height:44px;margin-bottom:6px}
+.cap{font-size:13px;color:var(--mid);margin-right:4px;white-space:nowrap}
+select,input[type=number]{font:inherit;font-size:16px;border:1px solid var(--ln);border-radius:0;background:#fff;color:#111;min-height:40px;padding:4px 8px}
+input[type=number]{width:5.5em}
+label.chk{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:#111;margin:0}
+.readout{display:flex;align-items:center;gap:10px;border:1px solid var(--ln);padding:4px 10px;min-height:44px;flex:1 1 180px}
+.readout b{font-size:18px;font-weight:600;white-space:nowrap}
+.readout .sub{font-size:13px;color:var(--mid);white-space:nowrap}
+svg.kb{display:block;max-width:100%;height:auto;margin-top:auto;padding-top:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+svg.kb.left{margin-left:auto}
+svg.kb.right{margin-right:auto}
+svg.kb [data-x]{cursor:pointer}
+.vars{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:16px}
+fieldset{border:1px solid var(--ln);margin:0;padding:6px 12px 8px}
+legend{font-weight:600;padding:0 4px;font-size:14px}
+fieldset label{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-right:14px;cursor:pointer;font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Instrumentalist */
+.mod{display:block;font-size:16px;font-weight:600;margin:0 0 6px}
+.rbody{display:flex;gap:12px;align-items:flex-start}
+.xy{flex:0 0 150px}
+.xy svg{display:block;width:150px;height:150px;touch-action:none;cursor:crosshair;border:0}
+.rview{flex:1 1 0}
+.rview svg,.hview svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.rview [data-x],.rview [data-bank],.rview [data-dial],.hview [data-x]{cursor:pointer}
+svg.dots{display:block;max-width:100%;height:auto;margin-top:auto;padding-top:10px;touch-action:none;user-select:none;-webkit-user-select:none}
+svg.dots.left{margin-left:auto;margin-right:-12px}
+svg.dots.right{margin-right:auto;margin-left:-12px}
+svg.dots [data-x]{cursor:pointer}
+@media(max-width:620px){.rbody{flex-direction:column}}
+/* Composer */
+.cflow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--ln)}
+.cflow .op{font-size:20px;color:var(--mid)}
+.hero{padding:12px 12px 0}
+.hero svg{display:block;width:100%;height:auto}
+.crow{padding:8px 12px;border-top:1px solid var(--lt);margin-top:10px}
+svg.cin{display:block;width:calc(100% - 24px);height:auto;margin:4px 12px 10px;touch-action:none;user-select:none;-webkit-user-select:none}
+svg.cin [data-x],svg.cin [data-wheel]{cursor:pointer}
+.cflow .readout .sub{white-space:normal}
+.hero{padding-top:4px}
