@@ -38,8 +38,8 @@ root.innerHTML = `
    <svg class="dots left" id="in-rdots" role="group" aria-label="Input: rhythm zone keys and wheels"></svg>
   </div>
   <div class="side hm">
-   <h3 class="mod">Harmony</h3>
-   <div class="row flds">
+   <h3 class="mod" id="in-hhead">Harmony</h3>
+   <div class="row flds" id="in-hflds">
     <div class="fld"><span class="cap">Active chord</span><b class="w-ch" id="in-chord"></b></div>
     <div class="fld"><span class="cap">Key lock</span><select class="key" aria-label="Key lock"></select></div>
     <div class="fld"><span class="cap">DAW chords</span><label class="chk"><input id="in-daw" type="checkbox"> Follow song</label></div>
@@ -55,6 +55,7 @@ const DEFS = '';
 
 // ---------- what the part is playing ----------
 const hist = [];
+const offHit = E.on('hit', e => hist.push({t0:e.t, drum:e.drum, notes:[]}));
 const offPart = E.on('part', e => {
   if (e.fx) return;
   hist.push({t0:e.t, k:e.k, notes:e.notes || [], drum:e.drum, d:e.d || 1, ch:e.chord});
@@ -139,7 +140,7 @@ const DRUM_ROWS = [['crash','Crash'],['ohat','Open hat'],['hat','Hat'],['clap','
 const ROLE_ROWS = [['arp','Arpeggio'],['chord','Chord'],['oct','Bass octave'],['fifth','Bass fifth'],['root','Root / bass']];
 function viewSeq() {
   const id = s.cur || s.loop;
-  if (!id || id === 'stop') { rvFrame = () => {}; return `<svg viewBox="0 0 ${RW} 150"><rect x="1" y="1" width="${RW - 2}" height="148" fill="#fff" stroke="#999" stroke-dasharray="4 4"/><text x="${RW / 2}" y="80" text-anchor="middle" font-size="13" fill="#555">No phrase</text></svg>`; }
+  if (!id || id === 'stop') { rvFrame = () => {}; return `<svg viewBox="0 0 ${RW} 150"><rect x="1" y="1" width="${RW - 2}" height="148" fill="#fff" stroke="#ccc"/><text x="${RW / 2}" y="80" text-anchor="middle" font-size="13" fill="#555">No phrase</text></svg>`; }
   const sl = E.BYID[id], I = E.inst(), pat = E.pattern(sl), L = sl.len * 16, evs = Object.values(pat).flat();
   const rows = (I.pitched ? ROLE_ROWS.filter(([r]) => evs.some(e => e.role === r)) : DRUM_ROWS.filter(([r]) => evs.some(e => e.v === r)));
   const lx = 78, top = 22, rh = Math.min(20, 120 / Math.max(rows.length, 1)), cw = (RW - lx - 2) / L;
@@ -230,7 +231,7 @@ function renderXY() {
   const I = E.inst(), x = s.modX * 150, y = (1 - s.modY) * 150;
   $('in-xy').innerHTML = `<rect x="1" y="1" width="148" height="148" fill="#fff" stroke="#111" stroke-width="1.5"/>` +
     [1,2,3].map(i => `<line x1="${i * 37.5}" y1="1" x2="${i * 37.5}" y2="149" stroke="#ddd"/><line x1="1" y1="${i * 37.5}" x2="149" y2="${i * 37.5}" stroke="#ddd"/>`).join('') +
-    `<line x1="${f1(x)}" y1="1" x2="${f1(x)}" y2="149" stroke="#111" stroke-dasharray="3 3"/><line x1="1" y1="${f1(y)}" x2="149" y2="${f1(y)}" stroke="#111" stroke-dasharray="3 3"/><circle cx="${f1(x)}" cy="${f1(y)}" r="9" fill="#111"/>`;
+    `<line x1="${f1(x)}" y1="1" x2="${f1(x)}" y2="149" stroke="#bbb"/><line x1="1" y1="${f1(y)}" x2="149" y2="${f1(y)}" stroke="#bbb"/><circle cx="${f1(x)}" cy="${f1(y)}" r="9" fill="#111"/>`;
   $('in-xy').setAttribute('aria-valuetext', `${I.wx} ${Math.round(s.modX * 100)}, ${I.wy} ${Math.round(s.modY * 100)}`);
 }
 function xyFrom(e) { const r = $('in-xy').getBoundingClientRect(); s.modX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); s.modY = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height)); renderXY(); renderDots(); }
@@ -243,7 +244,7 @@ $('in-xy').addEventListener('keydown', e => {
 
 // ---------- input dots ----------
 function renderDots() {
-  E.renderDots($('in-rdots'), $('in-hdots'), (k, cx, cy) => v.rv === 'seq' && (k.id === s.cur || k.id === s.loop) ? `<circle cx="${f1(cx)}" cy="${cy}" r="8.5" fill="none" stroke="#111" stroke-width="${k.id === s.cur ? 2 : 1}"${k.id === s.cur ? '' : ' stroke-dasharray="2 2"'}/>` : '');
+  E.renderDots($('in-rdots'), $('in-hdots'), (k, cx, cy) => v.rv === 'seq' && (k.id === s.cur || k.id === s.loop) ? `<circle cx="${f1(cx)}" cy="${cy}" r="8.5" fill="none" stroke="${k.id === s.cur ? '#111' : '#999'}" stroke-width="${k.id === s.cur ? 2 : 1}"/>` : '');
 }
 
 // ---------- harmony views ----------
@@ -318,7 +319,7 @@ function scoreView() {
   out += `<line x1="${X0 - 12}" x2="${X0 - 12}" y1="${f1(yy(45))}" y2="${f1(yy(25))}" stroke="#111"/>`;
   if (inf.cur && !inf.waiting) {
     for (const h of partIn(bar * 16, bar * 16 + 16)) { const x = X0 + ((h.k % 16) + .5) * BW / 16; h.notes.forEach(m => out += head(x, m, true)); }
-    out += `<line id="in-hp" x1="0" x2="0" y1="${f1(yy(47))}" y2="${f1(yy(23))}" stroke="#111" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+    out += `<line id="in-hp" x1="0" x2="0" y1="${f1(yy(47))}" y2="${f1(yy(23))}" stroke="#111" stroke-width="1.5"/>`;
   }
   hvFrame = i => { const el = $('in-hp'); if (el && i.step != null) { const x = f1(X0 + (i.step - bar * 16) * BW / 16); el.setAttribute('x1', x); el.setAttribute('x2', x); } };
   return `<svg viewBox="0 0 ${HW} ${H}">${out}</svg>`;
@@ -333,16 +334,17 @@ function rollView() {
   }
   for (let i = 0; i <= 32; i += 4) out += `<line x1="${f1(X0 + i * cw)}" x2="${f1(X0 + i * cw)}" y1="4" y2="${f1(4 + (hi - lo + 1) * rh)}" stroke="#111" stroke-width="${i % 16 ? .4 : 1.5}"/>`;
   if (inf.cur && !inf.waiting) for (const h of partIn(w0, w0 + 32)) h.notes.forEach(m => { if (m >= lo && m <= hi) out += `<rect x="${f1(X0 + (h.k - w0) * cw + .5)}" y="${f1(yOf(m))}" width="${f1(Math.max(1, h.d) * cw - 2)}" height="${f1(rh)}" fill="#111"/>`; });
-  if (inf.cur && !inf.waiting) out += `<line id="in-hp" x1="0" x2="0" y1="2" y2="${f1(6 + (hi - lo + 1) * rh)}" stroke="#111" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  if (inf.cur && !inf.waiting) out += `<line id="in-hp" x1="0" x2="0" y1="2" y2="${f1(6 + (hi - lo + 1) * rh)}" stroke="#111" stroke-width="1.5"/>`;
   hvFrame = i => { const el = $('in-hp'); if (el && i.step != null) { const x = f1(X0 + (i.step - w0) * cw); el.setAttribute('x1', x); el.setAttribute('x2', x); } };
   return `<svg viewBox="0 0 ${HW} ${H}">${DEFS}${out}</svg>`;
 }
 const PADS = [['kick','Kick'],['snare','Snare'],['clap','Clap'],['tom','Tom'],['hat','Hat'],['ohat','Open hat'],['crash','Crash'],['perc','Perc']];
 function padsView() {
   const age = drumAge(), pw = (HW - 30) / 4;
+  const keyOf = Object.fromEntries(Object.entries(E.DRUM_KEYS).map(([m, d]) => [d, +m]));
   return `<svg viewBox="0 0 ${HW} 120">` + PADS.map(([id, lab], i) => {
-    const a = age[id], x = 2 + (i % 4) * (pw + 8), y = 2 + Math.floor(i / 4) * 58, hot = a != null && a < .14, warm = a != null && a < .4;
-    return `<rect x="${f1(x)}" y="${y}" width="${f1(pw)}" height="52" rx="6" fill="${hot ? '#111' : warm ? '#bbb' : '#fff'}" stroke="#111" stroke-width="1.5"/><text x="${f1(x + pw / 2)}" y="${y + 31}" text-anchor="middle" font-size="13" fill="${hot ? '#fff' : '#111'}">${lab}</text>`;
+    const a = age[id], x = 2 + (i % 4) * (pw + 8), y = 2 + Math.floor(i / 4) * 58, hot = a != null && a < .14, warm = a != null && a < .4, m = keyOf[id];
+    return `<g data-x="${m}"><title>${lab} · ${E.nm(m)}</title><rect x="${f1(x)}" y="${y}" width="${f1(pw)}" height="52" rx="6" fill="${hot ? '#111' : warm ? '#bbb' : '#fff'}" stroke="#111" stroke-width="1.5"/><text x="${f1(x + pw / 2)}" y="${y + 29}" text-anchor="middle" font-size="13" fill="${hot ? '#fff' : '#111'}" pointer-events="none">${lab}</text><text x="${f1(x + pw / 2)}" y="${y + 44}" text-anchor="middle" font-size="9" fill="${hot ? '#fff' : '#777'}" pointer-events="none">${E.nm(m)}</text></g>`;
   }).join('') + '</svg>';
 }
 function hvMode() {
@@ -363,7 +365,8 @@ function renderHV(force) {
 // ---------- readouts ----------
 function renderHeader() {
   const I = E.inst(), c = E.chordAt();
-  $('in-chord').textContent = !I.pitched ? 'Not used' : c ? c.name : 'None';
+  $('in-chord').textContent = c ? c.name : 'None';
+  $('in-hhead').textContent = I.pitched ? 'Harmony' : 'Drums'; $('in-hflds').hidden = !I.pitched;
   $('in-daw').checked = s.daw;
 }
 function renderActive(i) { const id = i.cur || s.loop; $('in-act').textContent = id ? E.BYID[id].label : 'None'; }
@@ -400,11 +403,10 @@ let raf = 0, lastCur = null, lastWait = null;
 const loop = () => {
   const i = E.info();
   renderActive(i);
-  if (i.cur !== lastCur || !!i.waiting !== lastWait) { lastCur = i.cur; lastWait = !!i.waiting; renderRV(); renderDots(); }
-  if (!i.cur && hist.length) hist.length = 0;
+  if (i.cur !== lastCur || !!i.waiting !== lastWait) { lastCur = i.cur; lastWait = !!i.waiting; if (!i.cur) hist.length = 0; renderRV(); renderDots(); }
   rvFrame(i); renderHV(false); hvFrame(i);
   raf = requestAnimationFrame(loop);
 };
 render(); raf = requestAnimationFrame(loop);
-return () => { offChange(); offPart(); cancelAnimationFrame(raf); };
+return () => { offChange(); offPart(); offHit(); cancelAnimationFrame(raf); };
 }});

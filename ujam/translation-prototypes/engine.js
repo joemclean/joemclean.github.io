@@ -32,6 +32,9 @@ const FN = [
 const BYID = {}, BYEXT = {};
 [...SLOTS, ...FN].forEach(x => { BYID[x.id] = x; BYEXT[x.ext] = x; });
 const H_LO = num('C3'), H_HI = num('B4');
+// Drum instruments: the chord zone becomes a pad zone, laid out like General MIDI from C3.
+const DRUM_KEYS = {[num('C3')]:'kick', [num('D3')]:'snare', [num('D#3')]:'clap', [num('F#3')]:'hat', [num('A3')]:'tom', [num('A#3')]:'ohat', [num('C#4')]:'crash', [num('G#4')]:'perc'};
+const DRUM_NAMES = {kick:'Kick', snare:'Snare', clap:'Clap', hat:'Hat', tom:'Tom', ohat:'Open hat', crash:'Crash', perc:'Perc'};
 
 // Internal layouts, read from the keyboard-zones page. Illustrative, not the real JSON.
 const mp = str => Object.fromEntries(str.split('|').map(x => { const [id,k,...d] = x.trim().split(' '); return [id,[k,d.join(' ')]]; }));
@@ -55,7 +58,7 @@ const INST = {
 const s = {inst:'vg', bank:0, tonic:0, mode:'maj', keyLock:true, daw:false, latch:true, sound:true, tempo:100, modX:.5, modY:0,
   down:new Set(), held:new Set(), ckeys:new Set([60,64,67,71]), chord:null,
   loop:'v1', cur:null, next:null, oneStart:0, grid:null, armed:false, sched:-1, last:null, midi:''};
-const L = {change:[], part:[], step:[]};
+const L = {change:[], part:[], step:[], hit:[]};
 const on = (t, f) => { L[t].push(f); return () => { const i = L[t].indexOf(f); if (i >= 0) L[t].splice(i, 1); }; };
 const emit = (t, d) => L[t].slice().forEach(f => { try { f(d); } catch (e) { console.error(e); } });
 const now = () => performance.now() / 1000;
@@ -133,7 +136,10 @@ function press(ext, src = 'ui') {
   if (s.down.has(ext)) return;
   s.down.add(ext); A.init();
   const f = BYEXT[ext];
-  if (ext >= H_LO && ext <= H_HI) {
+  if (ext >= H_LO && ext <= H_HI && !inst().pitched) {
+    const d = DRUM_KEYS[ext];
+    if (d) { const t = now() + .005; if (s.sound) A.drum(t, d, .9); emit('hit', {t, drum:d, ext}); }
+  } else if (ext >= H_LO && ext <= H_HI) {
     if (!s.held.size) s.ckeys.clear();
     s.held.add(ext); s.ckeys.add(ext); chordChanged();
   } else if (f && f.id === 'latch') {
@@ -146,7 +152,7 @@ function press(ext, src = 'ui') {
 }
 function release(ext) {
   if (!s.down.delete(ext)) return;
-  if (ext >= H_LO && ext <= H_HI) { s.held.delete(ext); if (!s.latch) { s.ckeys.delete(ext); chordChanged(); } }
+  if (ext >= H_LO && ext <= H_HI && s.held.has(ext)) { s.held.delete(ext); if (!s.latch) { s.ckeys.delete(ext); chordChanged(); } }
   const f = BYEXT[ext];
   if (f && f.kind === 'brk' && s.cur === f.id) go(s.loop);
   emit('change');
@@ -166,7 +172,8 @@ function route(ext) {
   const I = inst(), f = BYEXT[ext], r = {ext, extName:nm(ext), inst:I.name};
   if (ext >= H_LO && ext <= H_HI) {
     r.kind = 'harm'; r.label = 'Chord input';
-    if (I.off == null) { r.int = null; r.desc = 'Not routed: ' + I.name + ' has no chord input'; }
+    if (!I.pitched) { r.kind = 'pad'; r.label = DRUM_KEYS[ext] ? DRUM_NAMES[DRUM_KEYS[ext]] : 'Unassigned'; r.int = null; r.desc = r.label; }
+    else if (I.off == null) { r.int = null; r.desc = 'Not routed: ' + I.name + ' has no chord input'; }
     else { r.int = nm(ext + I.off); r.desc = 'Chord input (play range ' + I.range + ')'; }
   } else if (f && f.kind !== 'toggle' && f.kind !== 'mod') {
     const e = I.map[f.id]; r.kind = 'slot'; r.label = f.label; r.slot = f.id;
@@ -375,7 +382,7 @@ const A = {
       gn.gain.setValueAtTime(g, T); gn.gain.exponentialRampToValueAtTime(.001, T + (v === 'kick' ? .35 : .25));
       o.connect(gn).connect(this.out); o.start(T); o.stop(T + .4); return;
     }
-    const P = {snare:['bandpass',1800,.18,.7], hat:['highpass',7000,.05,.3], ohat:['highpass',6500,.3,.3], clap:['bandpass',1100,.16,.8], crash:['highpass',4500,1.1,.35]}[v];
+    const P = {snare:['bandpass',1800,.18,.7], hat:['highpass',7000,.05,.3], ohat:['highpass',6500,.3,.3], clap:['bandpass',1100,.16,.8], crash:['highpass',4500,1.1,.35], perc:['bandpass',3200,.09,.7]}[v];
     if (!P) return;
     const src = c.createBufferSource(), fl = c.createBiquadFilter(), gn = c.createGain();
     src.buffer = this.noise; fl.type = P[0]; fl.frequency.value = P[1];
@@ -439,8 +446,9 @@ function dotsSVG(keys, base, wheels, mark) {
   for (const k of keys) {
     const ext = typeof k === 'object' ? k.ext : k, p = dotPos(ext, base), cx = X0 + (p.x + (wheels ? 2.4 : 0)) * S, cy = p.blk ? yB : yW;
     if (wheels && typeof k !== 'object') { out += `<circle cx="${r1(cx)}" cy="${cy}" r="5" fill="#fff" stroke="#bbb" stroke-width="1"/>`; continue; }
-    const held = s.down.has(ext), lat = s.ckeys.has(ext) && !held, on = typeof k === 'object' && k.id === 'latch' && s.latch;
-    out += `<g data-x="${ext}"><title>${nm(ext)}${typeof k === 'object' ? ' · ' + escH(k.label) : ''}</title><circle cx="${r1(cx)}" cy="${cy}" r="9" fill="transparent"/>` +
+    const held = s.down.has(ext), lat = inst().pitched && s.ckeys.has(ext) && !held, on = typeof k === 'object' && k.id === 'latch' && s.latch;
+    const tip = typeof k === 'object' ? ' · ' + escH(k.label) : !inst().pitched && DRUM_KEYS[ext] ? ' · ' + DRUM_NAMES[DRUM_KEYS[ext]] : '';
+    out += `<g data-x="${ext}"><title>${nm(ext)}${tip}</title><circle cx="${r1(cx)}" cy="${cy}" r="9" fill="transparent"/>` +
       `<circle cx="${r1(cx)}" cy="${cy}" r="5" fill="${held ? '#111' : lat ? '#888' : on ? '#555' : '#fff'}" stroke="#111" stroke-width="1"/>` +
       (mark && typeof k === 'object' ? mark(k, cx, cy) : '') + '</g>';
   }
@@ -448,11 +456,10 @@ function dotsSVG(keys, base, wheels, mark) {
 }
 function renderDots(L, R, mark) {
   const lk = []; for (let m = 34; m < H_LO; m++) lk.push(BYEXT[m] || m);
-  const hk = []; for (let m = H_LO; m <= H_HI; m++) hk.push(m);
+  const hk = []; for (let m = H_LO; m <= H_HI; m++) if (inst().pitched || DRUM_KEYS[m]) hk.push(m);
   [[L, dotsSVG(lk, 36, true, mark)], [R, dotsSVG(hk, H_LO, false)]].forEach(([el, d]) => {
     el.setAttribute('viewBox', `0 0 ${r1(d.w)} 44`); el.style.width = r1(d.w * 1.3) + 'px'; el.innerHTML = d.out;
   });
-  R.style.opacity = inst().pitched ? '' : '.35';
 }
 
 // ---------- computer keyboard + MIDI ----------
@@ -481,5 +488,5 @@ try {
   }).catch(() => {});
 } catch (e) {}
 
-return {NN, nm, num, isBlack, pcOf, SLOTS, FN, BYID, BYEXT, INST, H_LO, H_HI, s, on, press, release, releaseAll, set, route, info, chordAt, KEYS, pattern, stepDur:sd, now, inst, plan, bankSel, keySel, setKey, renderDots};
+return {NN, nm, num, isBlack, pcOf, SLOTS, FN, BYID, BYEXT, INST, H_LO, H_HI, s, on, press, release, releaseAll, set, route, info, chordAt, KEYS, pattern, stepDur:sd, now, inst, plan, bankSel, keySel, setKey, renderDots, DRUM_KEYS, DRUM_NAMES};
 })();

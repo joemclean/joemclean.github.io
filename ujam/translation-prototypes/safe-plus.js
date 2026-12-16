@@ -29,8 +29,8 @@ root.innerHTML = `
    <svg class="kb left" id="sp-ph" role="group" aria-label="Phrase keys"></svg>
   </div>
   <div class="side hm">
-   <h3 class="mod">Harmony</h3>
-   <div class="row flds">
+   <h3 class="mod" id="sp-hhead">Harmony</h3>
+   <div class="row flds" id="sp-hflds">
     <div class="fld"><span class="cap">Active chord</span><b class="w-ch" id="sp-chord"></b></div>
     <div class="fld"><span class="cap">Key lock</span><select class="key" aria-label="Key lock"></select></div>
     <div class="fld"><span class="cap">DAW chords</span><label class="chk"><input id="sp-daw" type="checkbox"> Follow song</label></div>
@@ -137,12 +137,12 @@ function renderPh() {
     if (v.prog === 'pie') { const pc = G.pc = {x:G.x + G.w / 2, y:G.y + G.h / 2}; prog = `<circle cx="${f1(pc.x)}" cy="${f1(pc.y)}" r="9" fill="#fff" stroke="#111" stroke-width="1.5" pointer-events="none"/><path id="sp-pp" fill="#111" pointer-events="none"/>`; }
     if (v.prog === 'bar') prog = `<rect x="${f1(G.x)}" y="${f1(G.y + G.h + 3)}" width="${f1(G.w)}" height="5" fill="#fff" stroke="#111" stroke-width=".75"/><rect id="sp-pp" x="${f1(G.x)}" y="${f1(G.y + G.h + 3)}" width="0" height="5" fill="#111"/>`;
   }
-  const rank = k => (v.form === 'keys' && k.row === 'b' ? 1 : 0) + (k.id === selOf(k) || k.id === cur ? 2 : 0) + (v.form === 'bubble' ? 1 - (k.int ?? .4) : 0);
+  const rank = k => (v.form === 'keys' && k.row === 'b' ? 1 : 0) + (v.form === 'bubble' ? 1 - (k.int ?? .4) : 0);
   for (const k of [...LKEYS].sort((a, b) => rank(a) - rank(b))) {
     const G = geo[k.id], sel = selOf(k), isSel = sel != null && k.id === sel, dn = s.down.has(k.ext);
     const cx = G.x + G.w / 2;
     let fill = '#fff', sw = 1, tc = '#111', extra = '', dash = '';
-    if (sel && DIM_STYLES.includes(v.radio)) fill = isSel ? '#fff' : '#aaa';
+    if ((k.kind === 'loop' || SHOT_KINDS.includes(k.kind)) && DIM_STYLES.includes(v.radio)) fill = isSel ? '#fff' : '#aaa';
     if (isSel) sw = 3;
     if (k.id === 'latch' && s.latch) { fill = '#111'; tc = '#fff'; }
     if (k.id === cur) { sw = 3; if (inf.waiting) dash = ' stroke-dasharray="5 4"'; }
@@ -183,20 +183,24 @@ function updProg(p) {
 function renderHm() {
   const {T, VH} = vt(), I = E.inst(), c = E.chordAt(), pcs = c ? c.pcs : [], cr = c ? c.root : -1;
   let out = '';
+  const drums = !I.pitched;
   for (const k of sortDraw(RKEYS)) {
-    const G = FORM[v.form](k, T), m = k.ext, held = s.held.has(m), lat = s.ckeys.has(m) && !held, pc = E.pcOf(m), blk = k.row === 'b';
+    const m = k.ext, pad = E.DRUM_KEYS[m];
+    if (drums && !pad) continue;
+    const G = FORM[v.form](k, T), pc = E.pcOf(m), blk = k.row === 'b';
+    const held = drums ? s.down.has(m) : s.held.has(m), lat = !drums && s.ckeys.has(m) && !held;
     const fill = held ? '#777' : lat ? '#aaa' : blk ? '#444' : '#fff';
     const [lx, ly] = labelPos(k, G), mark = pcs.includes(pc) ? (pc === cr ? 'root' : 'tone') : '';
     const mc = blk && !held ? '#fff' : '#111';
     const dot = mark ? `<circle cx="${f1(lx)}" cy="${f1(v.form === 'dots' ? G.y + G.h / 2 : ly - 4)}" r="${v.form === 'dots' ? 3.5 : 5}" fill="${mark === 'root' ? mc : 'none'}" stroke="${mc}" stroke-width="1.5" pointer-events="none"/>` : '';
     const lab = pc === 0 ? `<text x="${f1(k.cx)}" y="${T + H + 20}" text-anchor="middle" font-size="11" fill="#555">${E.nm(m)}</text>` : '';
-    out += `<g data-x="${m}"><title>${E.nm(m)}</title><path d="${G.d}" fill="${fill}" stroke="#111"/>${dot}</g>${lab}`;
+    const [px, py] = labelPos(k, G), dn = drums && v.form !== 'dots' ? `<text x="${f1(px)}" y="${f1(py)}" text-anchor="middle" font-size="9" fill="${blk || held ? '#fff' : '#111'}" pointer-events="none">${E.DRUM_NAMES[pad].replace('Open hat', 'Open')}</text>` : '';
+    out += `<g data-x="${m}"><title>${E.nm(m)}${drums ? ' · ' + E.DRUM_NAMES[pad] : ''}</title><path d="${G.d}" fill="${fill}" stroke="#111"/>${drums ? dn : dot}</g>${lab}`;
   }
   fitSvg(hm, RW, VH);
   hm.innerHTML = out;
-  hm.style.opacity = I.pitched ? '' : '.3';
-  hm.style.pointerEvents = I.pitched ? '' : 'none';
-  $('sp-chord').textContent = !I.pitched ? 'Not used' : c ? c.name : 'None';
+  $('sp-chord').textContent = c ? c.name : 'None';
+  $('sp-hhead').textContent = drums ? 'Drums' : 'Harmony'; $('sp-hflds').hidden = drums;
 }
 
 // ---------- readouts ----------
