@@ -247,6 +247,25 @@ function pattern(sl) {
   }
   return PC[key];
 }
+// A playable six-string shape for a chord: one note (or null, muted) per string, low E to high E.
+const GTR_OPEN = [40, 45, 50, 55, 59, 64], SHAPES = {};
+function gtrShape(c) {
+  if (SHAPES[c.name]) return SHAPES[c.name];
+  let best = null;
+  for (let a = 0; a <= 9; a++) {
+    const lo = a === 0 ? 0 : a, hi = a === 0 ? 3 : a + 3;
+    const fret = (o, ok) => { for (let f = lo; f <= hi; f++) if (ok(pcOf(o + f))) return f; return null; };
+    // The root goes on the lowest string played; every string above it takes the nearest chord tone.
+    for (let rs = 0; rs <= 2; rs++) {
+      const rf = fret(GTR_OPEN[rs], p => p === c.root); if (rf == null) continue;
+      const notes = GTR_OPEN.map((o, i) => { if (i < rs) return null; const f = i === rs ? rf : fret(o, p => c.pcs.includes(p)); return f == null ? null : o + f; });
+      const have = new Set(notes.filter(n => n != null).map(pcOf)), miss = c.pcs.filter(p => !have.has(p)).length;
+      const sc = miss * 10 + (6 - notes.filter(n => n != null).length) * .5 + a;
+      if (!best || sc < best.sc) best = {sc, notes};
+    }
+  }
+  return SHAPES[c.name] = best ? best.notes : GTR_OPEN.map((o, i) => o + ((c.root - pcOf(o) + 12) % 12));
+}
 function voiceNotes(e, voice, c) {
   const root = c.root, pcs = c.pcs;
   if (voice === 'bass') {
@@ -257,8 +276,13 @@ function voiceNotes(e, voice, c) {
     return [r];
   }
   if (voice === 'gtr') {
-    const v = stackFrom(52 + ((root - 4 + 12) % 12), pcs.concat(pcs).slice(0, 5));
-    return e.role === 'arp' ? [v[e.idx % v.length]] : v;
+    // Real strumming: down strums hit the whole shape, up strums the top three strings.
+    // Funk Mutes stays on the top strings; Arena Drive digs into the bottom three (power chord).
+    const v = gtrShape(c).filter(n => n != null);
+    if (e.role === 'arp') return [v[e.idx % v.length]];
+    if (s.bank === 1) return v.slice(-3);
+    if (s.bank === 2 && !(e.idx % 2)) return v.slice(0, 3);
+    return e.idx % 2 ? v.slice(-3) : v;
   }
   const rh = stackFrom(60 + root > 67 ? 48 + root : 60 + root, pcs);
   if (e.role === 'root') return [48 + root - (root > 7 ? 12 : 0)];
@@ -504,5 +528,5 @@ try {
   }).catch(() => {});
 } catch (e) {}
 
-return {NN, nm, num, isBlack, pcOf, SLOTS, FN, BYID, BYEXT, INST, H_LO, H_HI, s, on, press, release, releaseAll, set, route, info, chordAt, KEYS, pattern, stepDur:sd, now, inst, plan, preview, lock, bankSel, keySel, setKey, renderDots, DRUM_KEYS, DRUM_NAMES};
+return {NN, nm, num, isBlack, pcOf, SLOTS, FN, BYID, BYEXT, INST, H_LO, H_HI, s, on, press, release, releaseAll, set, route, info, chordAt, KEYS, pattern, stepDur:sd, now, inst, plan, preview, lock, gtrShape, GTR_OPEN, bankSel, keySel, setKey, renderDots, DRUM_KEYS, DRUM_NAMES};
 })();

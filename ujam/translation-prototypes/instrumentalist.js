@@ -71,6 +71,12 @@ const sounding = () => {
   for (let j = i; j >= 0 && hist[j].k > lim; j--) { const h = hist[j]; if (h.drum) continue; if (h.ch !== ch) break; h.notes.forEach(x => out.add(x)); }
   return out;
 };
+// The notes of the most recent hit: drawn strongest, so every strum or pluck shows.
+const latest = () => {
+  const n = E.now(); if (!s.cur) return new Set();
+  for (let i = hist.length - 1; i >= 0; i--) if (!hist[i].drum && hist[i].t0 <= n && hist[i].notes.length) return new Set(hist[i].notes);
+  return new Set();
+};
 // The whole written part for steps k0..k1: what has been scheduled plus what the engine plans next.
 const partIn = (k0, k1) => [...hist.filter(h => !h.drum && h.k >= k0 && h.k < k1), ...E.plan(k0, k1).evs.filter(e => e.notes && !e.fx)];
 let hvFrame = () => {};
@@ -286,7 +292,12 @@ function neckView(open, name) {
   const N = open.length, F = 12, X0 = 40, FW = (HW - X0 - 12) / F, top = 10, sp = N > 4 ? 15 : 20, H = top + (N - 1) * sp + 26;
   const c = E.chordAt(), pcs = c ? c.pcs : [], snd = sounding();
   const y = si => top + (N - 1 - si) * sp, fx = f => f === 0 ? X0 - 16 : X0 + (f - .5) * FW;
-  const pos = placeOnNeck([...snd].filter(n => n >= open[0] && n <= open[N - 1] + 12), open), sStr = new Set(pos.map(p => p.si));
+  const last = latest(), inRange = [...snd].filter(n => n >= open[0] && n <= open[N - 1] + 12);
+  // Guitar notes come from a real chord shape, so each one lands on the string it is played on.
+  const sh = N === 6 && c ? E.gtrShape(c) : null;
+  const pos = sh ? inRange.map(n => { const si = sh.indexOf(n); return si < 0 ? null : {si, f:n - open[si], n}; }).filter(Boolean)
+    : placeOnNeck(inRange, open).map(p => ({...p, n:open[p.si] + p.f}));
+  const sStr = new Set(pos.filter(p => last.has(p.n)).map(p => p.si));
   let out = `<rect x="${X0}" y="${top}" width="${f1(F * FW)}" height="${(N - 1) * sp}" fill="#fff" stroke="none"/>`;
   [3,5,7,9].forEach(f => out += `<circle cx="${f1(X0 + (f - .5) * FW)}" cy="${f1(top + (N - 1) * sp / 2)}" r="4" fill="#ddd"/>`);
   out += `<circle cx="${f1(X0 + 11.5 * FW)}" cy="${f1(top + sp * .5)}" r="4" fill="#ddd"/><circle cx="${f1(X0 + 11.5 * FW)}" cy="${f1(top + (N - 1.5) * sp)}" r="4" fill="#ddd"/>`;
@@ -294,7 +305,7 @@ function neckView(open, name) {
   out += `<line x1="${X0}" x2="${X0}" y1="${top - 1}" y2="${top + (N - 1) * sp + 1}" stroke="#111" stroke-width="5"/>`;
   open.forEach((o, si) => { out += `<line x1="${X0 - 26}" x2="${f1(X0 + F * FW)}" y1="${y(si)}" y2="${y(si)}" stroke="#111" stroke-width="${sStr.has(si) ? 3 : 1}"/><text x="4" y="${y(si) + 4}" font-size="10" fill="#555">${E.NN[E.pcOf(o)]}</text>`; });
   open.forEach((o, si) => { for (let f = 0; f <= F; f++) if (pcs.includes(E.pcOf(o + f))) out += `<circle cx="${f1(fx(f))}" cy="${y(si)}" r="4" fill="${E.pcOf(o + f) === c.root ? '#bbb' : '#fff'}" stroke="#111"/>`; });
-  pos.forEach(p => out += `<circle cx="${f1(fx(p.f))}" cy="${y(p.si)}" r="7" fill="#111"/><text x="${f1(fx(p.f))}" y="${y(p.si) + 3}" text-anchor="middle" font-size="8" fill="#fff">${E.NN[E.pcOf(open[p.si] + p.f)]}</text>`);
+  pos.forEach(p => { const hot = last.has(p.n); out += `<circle cx="${f1(fx(p.f))}" cy="${y(p.si)}" r="7" fill="${hot ? '#111' : '#999'}"/><text x="${f1(fx(p.f))}" y="${y(p.si) + 3}" text-anchor="middle" font-size="8" fill="#fff">${E.NN[E.pcOf(p.n)]}</text>`; });
   [3,5,7,9,12].forEach(f => out += `<text x="${f1(X0 + (f - .5) * FW)}" y="${top + (N - 1) * sp + 18}" text-anchor="middle" font-size="10" fill="#555">${f}</text>`);
   return `<svg viewBox="0 0 ${HW} ${H}">${out}</svg>`;
 }
@@ -355,7 +366,7 @@ function hvMode() {
 }
 let hvSig = '';
 function renderHV(force) {
-  const mode = hvMode(), inf = E.info(), snd = [...sounding()].join(','), ag = mode === 'pads' ? Object.entries(drumAge()).map(([k, a]) => k + (a < .14 ? 2 : a < .4 ? 1 : 0)).join() : '';
+  const mode = hvMode(), inf = E.info(), snd = [...sounding()].join(',') + '/' + [...latest()].join(','), ag = mode === 'pads' ? Object.entries(drumAge()).map(([k, a]) => k + (a < .14 ? 2 : a < .4 ? 1 : 0)).join() : '';
   const c = E.chordAt();
   const sig = [mode, snd, ag, c ? c.name : '', [...s.down].join(), [...s.ckeys].join(), mode === 'score' ? Math.floor((inf.step ?? -16) / 16) : mode === 'roll' ? Math.floor((inf.step ?? -32) / 32) : '', inf.cur, !!inf.waiting, s.next, s.modY > .25, s.modY > .7].join('|');
   if (!force && sig === hvSig) return; hvSig = sig; hvFrame = () => {};
