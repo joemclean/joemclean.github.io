@@ -419,6 +419,42 @@ function setKey(val) {
   const [t, m] = val.split('-'); s.tonic = +t; s.mode = m; set('keyLock', true);
 }
 
+// ---------- mini input dots (shared by Instrumentalist and Composer) ----------
+// The literal keys: rhythm zone with the two wheel columns, and the chord zone. mark(k) may add a ring.
+const WI7 = {0:0, 2:1, 4:2, 5:3, 7:4, 9:5, 11:6};
+const r1 = n => Math.round(n * 10) / 10;
+const escH = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dotPos(ext, base) { const r = ext - base, pc = pcOf(ext), o = Math.floor(r / 12), blk = isBlack(ext); return {blk, x:blk ? o * 7 + WI7[pc - 1] + 1 : o * 7 + WI7[pc] + .5}; }
+function dotsSVG(keys, base, wheels, mark) {
+  const S = 20, X0 = wheels ? 92 : 0, yW = 34, yB = 16;
+  let out = '';
+  if (wheels) {
+    const col = (x, tip, val, center) => {
+      let o = `<g><title>${tip}</title>`;
+      for (let i = 0; i < 5; i++) { const y = 37 - i * 6, lit = center ? i === Math.round(val * 4) : i < Math.round(val * 5); o += `<circle cx="${x}" cy="${y}" r="2" fill="${lit ? '#666' : '#fff'}" stroke="#999" stroke-width=".8"/>`; }
+      return o + '</g>';
+    };
+    out += col(22, 'Pitch wheel', s.modX, true) + col(32, 'Mod wheel', s.modY, false);
+  }
+  for (const k of keys) {
+    const ext = typeof k === 'object' ? k.ext : k, p = dotPos(ext, base), cx = X0 + (p.x + (wheels ? 2.4 : 0)) * S, cy = p.blk ? yB : yW;
+    if (wheels && typeof k !== 'object') { out += `<circle cx="${r1(cx)}" cy="${cy}" r="5" fill="#fff" stroke="#bbb" stroke-width="1"/>`; continue; }
+    const held = s.down.has(ext), lat = s.ckeys.has(ext) && !held, on = typeof k === 'object' && k.id === 'latch' && s.latch;
+    out += `<g data-x="${ext}"><title>${nm(ext)}${typeof k === 'object' ? ' · ' + escH(k.label) : ''}</title><circle cx="${r1(cx)}" cy="${cy}" r="9" fill="transparent"/>` +
+      `<circle cx="${r1(cx)}" cy="${cy}" r="5" fill="${held ? '#111' : lat ? '#888' : on ? '#555' : '#fff'}" stroke="#111" stroke-width="1"/>` +
+      (mark && typeof k === 'object' ? mark(k, cx, cy) : '') + '</g>';
+  }
+  return {out, w:X0 + (wheels ? 16.4 : 14) * S};
+}
+function renderDots(L, R, mark) {
+  const lk = []; for (let m = 34; m < H_LO; m++) lk.push(BYEXT[m] || m);
+  const hk = []; for (let m = H_LO; m <= H_HI; m++) hk.push(m);
+  [[L, dotsSVG(lk, 36, true, mark)], [R, dotsSVG(hk, H_LO, false)]].forEach(([el, d]) => {
+    el.setAttribute('viewBox', `0 0 ${r1(d.w)} 44`); el.style.width = r1(d.w * 1.3) + 'px'; el.innerHTML = d.out;
+  });
+  R.style.opacity = inst().pitched ? '' : '.35';
+}
+
 // ---------- computer keyboard + MIDI ----------
 const KEYS = {KeyZ:60,KeyS:61,KeyX:62,KeyD:63,KeyC:64,KeyV:65,KeyG:66,KeyB:67,KeyH:68,KeyN:69,KeyJ:70,KeyM:71,Comma:72,KeyL:73,Period:74,Semicolon:75,Slash:76,
  Digit1:'v1',Digit2:'v2',Digit3:'v3',Digit4:'v4',Digit5:'v5',Digit6:'c1',Digit7:'c2',Digit8:'c3',Digit9:'c4',Digit0:'c5',
@@ -445,5 +481,5 @@ try {
   }).catch(() => {});
 } catch (e) {}
 
-return {NN, nm, num, isBlack, pcOf, SLOTS, FN, BYID, BYEXT, INST, H_LO, H_HI, s, on, press, release, releaseAll, set, route, info, chordAt, KEYS, pattern, stepDur:sd, now, inst, plan, bankSel, keySel, setKey};
+return {NN, nm, num, isBlack, pcOf, SLOTS, FN, BYID, BYEXT, INST, H_LO, H_HI, s, on, press, release, releaseAll, set, route, info, chordAt, KEYS, pattern, stepDur:sd, now, inst, plan, bankSel, keySel, setKey, renderDots};
 })();

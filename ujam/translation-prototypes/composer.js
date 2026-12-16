@@ -1,4 +1,4 @@
-// Concept 3: Composer. The part the engine composes is the hero. Inputs shrink to a strip of pill keys.
+// Concept 3: Composer. The part the engine composes is the hero. Inputs shrink to the mini dots.
 (window.CONCEPTS = window.CONCEPTS || []).push({id:'composer', n:3, title:'Composer', mount(root) {
 const E = UJ, s = E.s;
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7,12 +7,10 @@ const f1 = n => Math.round(n * 10) / 10;
 const VAR = [
  ['part','The part','Composer page',[['roll','Piano roll'],['notation','Notation']]],
  ['art','Articulations and samples','Composer page',[['both','On the notes + sample lanes'],['marks','On the notes'],['lanes','Sample lanes only'],['off','Hidden']]],
- ['time','Time','Composer page',[['scroll','Scrolls past a fixed playhead'],['page','Pages, playhead moves']]],
- ['ahead','Composed ahead','Composer page',[['ghost','Show the next bars, dashed'],['hide','Only what has played']]],
- ['ctx','What the engine read','Composer page',[['lanes','Phrase + chord lanes over the part'],['off','Readouts only']]],
- ['input','Input keys','Composer page',[['pills','Pills'],['keys','Piano keys'],['dots','Dots']]]
+ ['time','Time','Composer page',[['scroll','Scrolling'],['page','Fixed']]],
+ ['ahead','Composed ahead','Composer page',[['ghost','Everything'],['hide','Only what has played']]]
 ];
-const DEF = {part:'roll', art:'both', time:'scroll', ahead:'ghost', ctx:'lanes', input:'pills'};
+const DEF = {part:'roll', art:'both', time:'scroll', ahead:'ghost'};
 let v = {...DEF};
 try { const sv = JSON.parse(localStorage.getItem('uj-composer') || '{}'); for (const k in DEF) if (VAR.find(x => x[0] === k)[3].some(o => o[0] === sv[k])) v[k] = sv[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem('uj-composer', JSON.stringify(v)); } catch (e) {} };
@@ -21,13 +19,6 @@ root.innerHTML = `
 <div class="plug">
  <div class="ptitle"></div>
  <div class="pspace"></div>
- <div class="cflow">
-  <div class="readout"><span class="cap">Rhythm in</span><b id="co-rin">Nothing</b></div>
-  <span class="op">+</span>
-  <div class="readout"><span class="cap">Harmony in</span><b id="co-hin">None</b></div>
-  <span class="op">→</span>
-  <div class="readout"><span class="cap">Composing</span><b id="co-out"></b></div>
- </div>
  <div class="hero"><svg id="co-hero" viewBox="0 0 1000 300" role="img" aria-label="The composed part"></svg></div>
  <div class="row flds crow">
   <div class="fld"><span class="cap">Style</span><select class="bank" aria-label="Style"></select></div>
@@ -35,7 +26,10 @@ root.innerHTML = `
   <div class="fld"><span class="cap">Key lock</span><select class="key" aria-label="Key lock"></select></div>
   <div class="fld"><span class="cap">DAW chords</span><label class="chk"><input id="co-daw" type="checkbox"> Follow song</label></div>
  </div>
- <svg class="cin" id="co-in" role="group" aria-label="Input keys and wheels"></svg>
+ <div class="dotrow">
+  <div class="dhalf l"><svg class="dots" id="co-rd" role="group" aria-label="Input: rhythm zone keys and wheels"></svg></div>
+  <div class="dhalf r"><svg class="dots" id="co-hd" role="group" aria-label="Input: harmony zone keys"></svg></div>
+ </div>
 </div>
 <div class="vars" id="co-vars">${VAR.map(([k, t, src, opts]) => `<fieldset><legend>${t}</legend>${opts.map(([val, lab]) => `<label><input type="radio" name="co-${k}" value="${val}"${v[k] === val ? ' checked' : ''}> ${lab}</label>`).join('')}</fieldset>`).join('')}</div>`;
 const $ = id => root.querySelector('#' + id);
@@ -48,7 +42,7 @@ const offPart = E.on('part', e => { seen(e.k); hist.push(e); if (hist.length > 6
 const offStep = E.on('step', e => { seen(e.k); steps.set(e.k, e); if (steps.size > 200) for (const k of steps.keys()) { if (k < maxK - 120) steps.delete(k); else break; } });
 
 // ---------- geometry ----------
-const HW = 1000, G = 96, N = 48, CW = (HW - G - 8) / N, NOTE_T = 52, NOTE_H = 216;
+const HW = 1000, G = 96, N = 48, CW = (HW - G - 8) / N, NOTE_T = 40, NOTE_H = 112;
 const RANGE = {gtr:[50,82], bass:[33,60], keys:[43,81], strings:[43,81]};
 const DRUMS = [['crash','Crash'],['ohat','Open hat'],['hat','Hat'],['clap','Clap'],['tom','Tom'],['snare','Snare'],['kick','Kick']];
 const LANES = {
@@ -74,7 +68,7 @@ function renderHero() {
   const w0 = stepF == null ? 0 : v.time === 'scroll' ? stepF - 12 : Math.floor(stepF / N) * N;
   const X = k => G + (k - w0) * CW, inWin = (k, d = 1) => k + d >= w0 && k <= w0 + N;
   const lanes = v.art === 'both' || v.art === 'lanes' ? LANES[K] : [], marks = v.art === 'both' || v.art === 'marks';
-  const LT = NOTE_T + NOTE_H + 6, LH = 18, H = LT + lanes.length * LH + 20;
+  const LT = NOTE_T + NOTE_H + 4, LH = 12, H = LT + lanes.length * LH + 16;
   $('co-hero').setAttribute('viewBox', `0 0 ${HW} ${H}`);
 
   // collect events: played (history) and composed ahead (plan)
@@ -105,13 +99,13 @@ function renderHero() {
   // bar lines
   for (let k = Math.ceil(w0 / 4) * 4; k <= w0 + N; k += 4) {
     const x = X(k); if (x < G) continue;
-    grid += `<line x1="${f1(x)}" x2="${f1(x)}" y1="${v.ctx === 'lanes' ? 4 : NOTE_T}" y2="${LT + lanes.length * LH}" stroke="${k % 16 ? '#ddd' : '#111'}" stroke-width="${k % 16 ? 1 : 1}"/>`;
-    if (k % 16 === 0) grid += `<text x="${f1(x + 3)}" y="${H - 6}" font-size="10" fill="#555">bar ${k / 16 + 1}</text>`;
+    grid += `<line x1="${f1(x)}" x2="${f1(x)}" y1="3" y2="${LT + lanes.length * LH}" stroke="${k % 16 ? '#ddd' : '#111'}" stroke-width="${k % 16 ? 1 : 1}"/>`;
+    if (k % 16 === 0) grid += `<text x="${f1(x + 3)}" y="${H - 4}" font-size="10" fill="#555">bar ${k / 16 + 1}</text>`;
   }
 
   // context lanes: what the engine read
-  if (v.ctx === 'lanes') {
-    labs += `<text x="${G - 6}" y="17" text-anchor="end" font-size="10">Phrase</text><text x="${G - 6}" y="40" text-anchor="end" font-size="10">Chord</text>`;
+  {
+    labs += `<text x="${G - 6}" y="14" text-anchor="end" font-size="10">Phrase</text><text x="${G - 6}" y="32" text-anchor="end" font-size="10">Chord</text>`;
     const runs = key => {
       const ks = [...allSteps.keys()].filter(k => inWin(k)).sort((a, b) => a - b), out = [];
       for (const k of ks) { const val = allSteps.get(k)[key], r = out[out.length - 1]; if (r && r.val === val && k === r.k1 + 1) r.k1 = k; else out.push({val, k0:k, k1:k}); }
@@ -120,16 +114,16 @@ function renderHero() {
     for (const r of runs('sl')) {
       const x0 = Math.max(G, X(r.k0)), x1 = Math.min(HW - 8, X(r.k1 + 1)); if (x1 - x0 < 2) continue;
       const f = fut(r.k0), cur = stepF != null && r.k0 <= stepF && stepF < r.k1 + 1, xp = cur ? Math.min(x1, X(stepF)) : x1;
-      if (cur && x1 > xp + 2) ctx += `<rect x="${f1(xp)}" y="5" width="${f1(x1 - xp - 1)}" height="17" fill="#fff" stroke="#111" stroke-dasharray="3 2"/>`;
-      ctx += `<rect x="${f1(x0 + 1)}" y="5" width="${f1(Math.max(0, xp - x0 - 1))}" height="17" fill="${cur ? '#111' : '#fff'}" stroke="#111" stroke-width="1"${f ? ' stroke-dasharray="3 2"' : ''}/>` +
-        (x1 - x0 > 40 ? `<text x="${f1(x0 + 6)}" y="17" font-size="10" fill="${cur && xp - x0 > 60 ? '#fff' : '#111'}">${esc(E.BYID[r.val].label)}</text>` : '');
+      if (cur && x1 > xp + 2) ctx += `<rect x="${f1(xp)}" y="3" width="${f1(x1 - xp - 1)}" height="15" fill="#fff" stroke="#111" stroke-dasharray="3 2"/>`;
+      ctx += `<rect x="${f1(x0 + 1)}" y="3" width="${f1(Math.max(0, xp - x0 - 1))}" height="15" fill="${cur ? '#111' : '#fff'}" stroke="#111" stroke-width="1"${f ? ' stroke-dasharray="3 2"' : ''}/>` +
+        (x1 - x0 > 40 ? `<text x="${f1(x0 + 6)}" y="14" font-size="10" fill="${cur && xp - x0 > 60 ? '#fff' : '#111'}">${esc(E.BYID[r.val].label)}</text>` : '');
     }
-    if (K === 'drums') ctx += `<text x="${G + 6}" y="40" font-size="10" fill="#777">Drums ignore chords</text>`;
+    if (K === 'drums') ctx += `<text x="${G + 6}" y="32" font-size="10" fill="#777">Drums ignore chords</text>`;
     else for (const r of runs('chord')) {
       if (!r.val) continue;
       const x0 = Math.max(G, X(r.k0)), x1 = Math.min(HW - 8, X(r.k1 + 1)); if (x1 - x0 < 2) continue;
       const f = fut(r.k0);
-      ctx += `<rect x="${f1(x0 + 1)}" y="28" width="${f1(x1 - x0 - 2)}" height="17" fill="#fff" stroke="#111"${f ? ' stroke-dasharray="3 2"' : ''}/>` + (x1 - x0 > 24 ? `<text x="${f1(x0 + 6)}" y="40" font-size="10" font-weight="600">${esc(r.val)}</text>` : '');
+      ctx += `<rect x="${f1(x0 + 1)}" y="21" width="${f1(x1 - x0 - 2)}" height="15" fill="#fff" stroke="#111"${f ? ' stroke-dasharray="3 2"' : ''}/>` + (x1 - x0 > 24 ? `<text x="${f1(x0 + 6)}" y="32" font-size="10" font-weight="600">${esc(r.val)}</text>` : '');
     }
   }
 
@@ -167,14 +161,14 @@ function renderHero() {
     }
   } else {
     notes += notation(pitched, X, fut, stepF, marks);
-    const ym = NOTE_T + NOTE_H / 2 + 8;
-    labs += `<text x="${G - 6}" y="${f1(ym - 6 * 4.2 + 4)}" text-anchor="end" font-size="10">Treble</text><text x="${G - 6}" y="${f1(ym + 6 * 4.2 + 4)}" text-anchor="end" font-size="10">Bass</text>`;
+    const ym = NOTE_T + NOTE_H / 2 + 2;
+    labs += `<text x="${G - 6}" y="${f1(ym - 6 * 3.6 + 4)}" text-anchor="end" font-size="10">Treble</text><text x="${G - 6}" y="${f1(ym + 6 * 3.6 + 4)}" text-anchor="end" font-size="10">Bass</text>`;
   }
 
   // sample lanes
   lanes.forEach(([id, lab], li) => {
     const y = LT + li * LH, cy = y + LH / 2;
-    labs += `<text x="${G - 6}" y="${f1(cy + 3.5)}" text-anchor="end" font-size="10">${lab}</text>`;
+    labs += `<text x="${G - 6}" y="${f1(cy + 3)}" text-anchor="end" font-size="9">${lab}</text>`;
     ln += `<line x1="${G}" x2="${HW - 8}" y1="${y + LH}" y2="${y + LH}" stroke="#e2e2e2"/>`;
     for (const e of evs) {
       const f = fut(e.k), x = X(e.k), cx = x + CW / 2, col = f ? '#999' : '#111', a = e.art || [];
@@ -234,7 +228,7 @@ function noteMarks(e, x, y, w, col) {
 const LET = [0,0,1,1,2,3,3,4,4,5,5,6];
 const stepOf = m => Math.floor(m / 12) * 7 + LET[E.pcOf(m)];
 function notation(pitched, X, fut, stepF, marks) {
-  const ym = NOTE_T + NOTE_H / 2 + 8, hs = 4.2, yy = st => ym - (st - 35) * hs;
+  const ym = NOTE_T + NOTE_H / 2 + 2, hs = 3.6, yy = st => ym - (st - 35) * hs;
   let o = '';
   for (const st of [37,39,41,43,45,25,27,29,31,33]) o += `<line x1="${G}" x2="${HW - 8}" y1="${f1(yy(st))}" y2="${f1(yy(st))}" stroke="#111"/>`;
   for (const e of pitched) {
@@ -256,68 +250,28 @@ function notation(pitched, X, fut, stepF, marks) {
   return o;
 }
 
-// ---------- input strip ----------
-const IN_LO = 34, IN_HI = E.H_HI;
-function renderInput() {
-  const nW = [...Array(IN_HI - IN_LO + 1)].map((_, j) => IN_LO + j).filter(m => !E.isBlack(m)).length;
-  const WX = 70, GAP = 14, U = (HW - WX - GAP - 4) / nW, YW = 22, YB = 4, pitched = E.inst().pitched;
-  let o = '', wi = 0;
-  const xs = {};
-  for (let m = IN_LO; m <= IN_HI; m++) {
-    const gap = m >= E.H_LO ? GAP : 0;
-    if (!E.isBlack(m)) { xs[m] = WX + gap + (wi + .5) * U; wi++; } else xs[m] = WX + gap + wi * U;
-  }
-  // wheels
-  [['x','PB',s.modX],['y','MW',s.modY]].forEach(([ax, lab, val], j) => {
-    const x = 16 + j * 22;
-    o += `<g data-wheel="${ax}"><title>${ax === 'x' ? 'Pitch wheel' : 'Mod wheel'}</title><rect x="${x}" y="16" width="12" height="56" rx="6" fill="#fff" stroke="#111"/><circle cx="${x + 6}" cy="${f1(66 - val * 44)}" r="4.5" fill="#111"/></g>`;
-  });
-  const draw = (m, blk) => {
-    const held = s.down.has(m), lat = s.ckeys.has(m) && !held, f = E.BYEXT[m];
-    const on = f && f.id === 'latch' && s.latch;
-    const dim = m >= E.H_LO && !pitched;
-    const fill = held ? '#111' : lat ? '#999' : on ? '#555' : blk && v.input === 'keys' ? '#333' : '#fff';
-    const x = xs[m], tt = `<title>${E.nm(m)}${f ? ' · ' + esc(f.label) : m >= E.H_LO ? ' · chord input' : ''}</title>`;
-    let shape;
-    if (v.input === 'pills') shape = blk ? `<rect x="${f1(x - U * .3)}" y="${YB}" width="${f1(U * .6)}" height="26" rx="${f1(U * .3)}" fill="${fill}" stroke="#111"/>` : `<rect x="${f1(x - U * .38)}" y="${YW + 12}" width="${f1(U * .76)}" height="30" rx="${f1(U * .38)}" fill="${fill}" stroke="#111"/>`;
-    else if (v.input === 'keys') shape = blk ? `<rect x="${f1(x - U * .3)}" y="4" width="${f1(U * .6)}" height="38" fill="${fill}" stroke="#111"/>` : `<rect x="${f1(x - U / 2)}" y="4" width="${f1(U)}" height="62" fill="${fill}" stroke="#111"/>`;
-    else shape = `<circle cx="${f1(x)}" cy="${blk ? 20 : 44}" r="6" fill="${fill}" stroke="#111"/>`;
-    return `<g data-x="${m}"${dim ? ' opacity=".35"' : ''}>${tt}${shape}</g>`;
-  };
-  for (let m = IN_LO; m <= IN_HI; m++) if (!E.isBlack(m)) o += draw(m, false);
-  for (let m = IN_LO; m <= IN_HI; m++) if (E.isBlack(m)) o += draw(m, true);
-  const zx = xs[num('B2')] + U / 2 + GAP / 2;
-  o += `<line x1="${f1(zx)}" x2="${f1(zx)}" y1="0" y2="76" stroke="#111" stroke-dasharray="3 3"/>`;
-  $('co-in').innerHTML = o;
-}
-const num = n => E.num(n);
-$('co-in').setAttribute('viewBox', `0 0 ${HW} 76`);
+// ---------- input: the same mini dots as Instrumentalist ----------
+const renderInput = () => E.renderDots($('co-rd'), $('co-hd'));
 
 // ---------- readouts ----------
-function renderHeader() {
-  const I = E.inst(), c = E.chordAt(), i = E.info();
-  $('co-rin').textContent = (i.cur || s.loop) ? E.BYID[i.cur || s.loop].label : 'None';
-  $('co-hin').textContent = !I.pitched ? 'Not used' : c ? c.name : 'None';
-  $('co-out').textContent = I.name;
-  $('co-daw').checked = s.daw; $('co-latch').checked = s.latch;
-}
+function renderHeader() { $('co-daw').checked = s.daw; $('co-latch').checked = s.latch; }
 function render() {
   if (s.inst !== lastInst) { lastInst = s.inst; reset(); frozen = null; }
   renderHeader(); renderInput(); renderHero();
 }
 
 // ---------- events ----------
-const ptr = new Map();
-const wheelAt = (e, ax) => { const svg = $('co-in'), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse()); s[ax === 'x' ? 'modX' : 'modY'] = Math.max(0, Math.min(1, (66 - p.y) / 44)); renderInput(); };
-$('co-in').addEventListener('pointerdown', e => {
-  const w = e.target.closest('[data-wheel]'), g = e.target.closest('[data-x]'); if (!w && !g) return;
-  e.preventDefault(); try { $('co-in').setPointerCapture(e.pointerId); } catch (_) {}
-  if (w) { ptr.set(e.pointerId, 'w' + w.dataset.wheel); wheelAt(e, w.dataset.wheel); return; }
-  const x = +g.dataset.x; ptr.set(e.pointerId, x); E.press(x, 'ui');
-});
-$('co-in').addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (typeof p === 'string') wheelAt(e, p[1]); });
-const up = e => { const x = ptr.get(e.pointerId); if (x == null) return; ptr.delete(e.pointerId); if (typeof x === 'number') E.release(x); };
-$('co-in').addEventListener('pointerup', up); $('co-in').addEventListener('pointercancel', up);
+function pointerKeys(el) {
+  const ptr = new Map();
+  el.addEventListener('pointerdown', e => {
+    const g = e.target.closest('[data-x]'); if (!g) return;
+    e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    const x = +g.dataset.x; ptr.set(e.pointerId, x); E.press(x, 'ui');
+  });
+  const up = e => { const x = ptr.get(e.pointerId); if (x == null) return; ptr.delete(e.pointerId); E.release(x); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+pointerKeys($('co-rd')); pointerKeys($('co-hd'));
 $('co-latch').addEventListener('change', e => { if (e.target.checked !== s.latch) { E.press(E.BYID.latch.ext, 'ui'); E.release(E.BYID.latch.ext); } });
 $('co-daw').addEventListener('change', e => E.set('daw', e.target.checked));
 $('co-vars').addEventListener('change', e => { const n = e.target.name; if (!n || !n.startsWith('co-')) return; v[n.slice(3)] = e.target.value; save(); render(); });
@@ -325,7 +279,7 @@ $('co-vars').addEventListener('change', e => { const n = e.target.name; if (!n |
 const offChange = E.on('change', render);
 let raf = 0, lastT = 0, lastMod = '';
 const loop = t => {
-  if (t - lastT > 30) { lastT = t; renderHero(); $('co-rin').textContent = (s.cur || s.loop) ? E.BYID[s.cur || s.loop].label : 'None'; const m = s.modX.toFixed(2) + s.modY.toFixed(2); if (m !== lastMod) { lastMod = m; renderInput(); } }
+  if (t - lastT > 30) { lastT = t; renderHero(); const m = s.modX.toFixed(2) + s.modY.toFixed(2); if (m !== lastMod) { lastMod = m; renderInput(); } }
   raf = requestAnimationFrame(loop);
 };
 render(); raf = requestAnimationFrame(loop);

@@ -70,7 +70,8 @@ function poly(pts) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x =
   return {x, y, w:Math.max(...xs) - x, h:Math.max(...ys) - y, d:'M' + pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L') + 'Z'}; }
 const hex = (cx, cy, R) => poly([0,1,2,3,4,5].map(i => { const a = Math.PI / 180 * (60 * i - 90); return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; }));
 const FORM = {
-  keys:(k, T) => k.row === 'w' ? rr(k.cx - U / 2, T, U, H, 0, 4) : rr(k.cx - .3 * U, T, .6 * U, .6 * H, 0, 3),
+  // Same-size rounded keys; the upper row rises above the lower one and overlaps it a little.
+  keys:(k, T) => { const w = .88 * U, h = .58 * H; return rr(k.cx - w / 2, k.row === 'w' ? T + H - h : T, w, h, 5, 5); },
   rect:(k, T) => rr(k.cx - .44 * U, k.row === 'w' ? T + .53 * H : T, .88 * U, .47 * H, 3, 3),
   square:(k, T) => { const z = .8 * U; return rr(k.cx - z / 2, k.row === 'w' ? T + H - z : T + H - 2 * z - 8, z, z, 3, 3); },
   pill:(k, T) => rr(k.cx - .34 * U, k.row === 'w' ? T + .53 * H : T, .68 * U, .47 * H, 99, 99),
@@ -92,7 +93,8 @@ const vt = () => { const T = v.readout === 'on' ? 34 : 10; return {T, VH:T + H +
 let geo = {}, curG = null;
 
 function labelPos(k, G) {
-  if (v.form === 'keys') return [G.x + G.w / 2, G.y + G.h - 9];
+  if (v.form === 'keys' && k.row === 'w') return [G.x + G.w / 2, G.y + G.h / 2 + 9];
+  if (v.form === 'keys') return [G.x + G.w / 2, G.y + G.h / 2 - 2];
   return [G.x + G.w / 2, G.y + G.h / 2 + 4];
 }
 function label(k) {
@@ -135,7 +137,7 @@ function renderPh() {
     if (v.prog === 'pie') { const pc = G.pc = {x:G.x + G.w / 2, y:G.y + G.h / 2}; prog = `<circle cx="${f1(pc.x)}" cy="${f1(pc.y)}" r="9" fill="#fff" stroke="#111" stroke-width="1.5" pointer-events="none"/><path id="sp-pp" fill="#111" pointer-events="none"/>`; }
     if (v.prog === 'bar') prog = `<rect x="${f1(G.x)}" y="${f1(G.y + G.h + 3)}" width="${f1(G.w)}" height="5" fill="#fff" stroke="#111" stroke-width=".75"/><rect id="sp-pp" x="${f1(G.x)}" y="${f1(G.y + G.h + 3)}" width="0" height="5" fill="#111"/>`;
   }
-  const rank = k => (v.form === 'keys' && k.row === 'b' ? 2 : 0) + (k.id === selOf(k) || k.id === cur ? 1 : 0) + (v.form === 'bubble' ? 1 - (k.int ?? .4) : 0);
+  const rank = k => (v.form === 'keys' && k.row === 'b' ? 1 : 0) + (k.id === selOf(k) || k.id === cur ? 2 : 0) + (v.form === 'bubble' ? 1 - (k.int ?? .4) : 0);
   for (const k of [...LKEYS].sort((a, b) => rank(a) - rank(b))) {
     const G = geo[k.id], sel = selOf(k), isSel = sel != null && k.id === sel, dn = s.down.has(k.ext);
     const cx = G.x + G.w / 2;
@@ -146,7 +148,7 @@ function renderPh() {
     if (k.id === cur) { sw = 3; if (inf.waiting) dash = ' stroke-dasharray="5 4"'; }
     if (dn) { fill = '#666'; tc = '#fff'; }
     if (v.radio === 'circle' && (k.kind === 'loop' || SHOT_KINDS.includes(k.kind))) {
-      const y = v.form === 'dots' || v.form === 'bubble' ? G.y - 8 : G.y + 9;
+      const y = v.form === 'dots' || v.form === 'bubble' ? G.y - 8 : v.form === 'keys' && k.row === 'w' ? G.y + 23 : G.y + 9;
       extra += `<circle cx="${f1(cx)}" cy="${f1(y)}" r="4.5" fill="${isSel ? '#111' : '#fff'}" stroke="#111" stroke-width="1.5"/>`;
     }
     const lab = v.form === 'dots' ? '' : label(k);

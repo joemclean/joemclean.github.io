@@ -13,9 +13,9 @@
 <p>Wireframes for one universal view of the layer that maps every UJAM instrument onto the same keys. Each prototype plays: click the keys, type on your computer keyboard, or use a MIDI keyboard where the browser allows it. Switch the instrument and the keys stay the same.</p>
 <nav class="tabs" id="tabs" aria-label="Concepts"></nav>
 <div class="proto">
- <label><span class="cap">Instrument</span><select id="p-inst"></select></label>
- <label><span class="cap">Tempo</span><input id="p-bpm" type="number" min="60" max="180" step="1"></label>
- <label class="chk"><input id="p-snd" type="checkbox"> Sound</label>
+ <div class="fld"><label class="cap" for="p-inst">Instrument</label><select id="p-inst"></select></div>
+ <div class="fld"><label class="cap" for="p-bpm">Tempo</label><input id="p-bpm" type="number" min="60" max="180" step="1"></div>
+ <div class="fld"><span class="cap">Sound</span><label class="chk"><input id="p-snd" type="checkbox"> On</label></div>
  <span class="cap" id="p-midi"></span>
 </div>
 </div></header>
@@ -45,10 +45,10 @@ function sync() {
   $('p-inst').value = s.inst; $('p-snd').checked = s.sound;
   if (document.activeElement !== $('p-bpm')) $('p-bpm').value = s.tempo;
   $('p-midi').textContent = s.midi ? 'MIDI in: ' + s.midi : '';
-  main.querySelectorAll('.ptitle').forEach(el => el.textContent = I.name + ' ' + I.title);
+  main.querySelectorAll('.ptitle').forEach(el => { if (!el.firstChild) el.innerHTML = '<span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span></span>'; el.lastChild.textContent = I.name + ' ' + I.title; });
   main.querySelectorAll('select.bank').forEach(UJ.bankSel);
   main.querySelectorAll('select.key').forEach(UJ.keySel);
-  main.querySelectorAll('.fld select').forEach(fitSel);
+  document.querySelectorAll('.fld select').forEach(fitSel);
 }
 // Size a borderless dropdown to its current value so the caret sits right after it.
 const ctx = document.createElement('canvas').getContext('2d');

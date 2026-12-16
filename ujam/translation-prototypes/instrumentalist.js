@@ -6,8 +6,8 @@ const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const f1 = n => Math.round(n * 10) / 10;
 
 const VAR = [
- ['rv','Rhythm module: picking the phrase','Rhythm module pages',[['play','Play buttons'],['library','Library'],['seq','Sequence grid'],['performer','Performer grid'],['bank','Bank + pool'],['dial','Dial + icons']]],
- ['hv','Harmony module: what the engine does','Harmony module pages',[['series','Series-specific'],['universal','Universal'],['piano','Piano'],['guitar','Guitar fretboard'],['bass','Bass fretboard'],['score','Score'],['roll','Piano roll']]]
+ ['rv','Rhythm module','Rhythm module pages',[['play','Play buttons'],['library','Library'],['seq','Sequence grid'],['performer','Performer grid'],['bank','Bank + pool'],['dial','Dial + icons']]],
+ ['hv','Harmony module','Harmony module pages',[['series','Series-specific'],['universal','Universal'],['piano','Piano'],['guitar','Guitar fretboard'],['bass','Bass fretboard'],['score','Score'],['roll','Piano roll']]]
 ];
 const DEF = {rv:'play', hv:'series'};
 let v = {...DEF};
@@ -220,7 +220,7 @@ function viewDial() {
     if (play && !E.info().waiting) iprog = `<rect id="in-pq" x="${x}" y="${y + 56}" width="0" height="4" fill="#111"/>`;
   }));
   rvFrame = i => { ringFrame(LOOPS.includes(i.cur) ? i.p || 0 : 0); const q = $('in-pq'); if (q) q.setAttribute('width', f1(80 * (i.p || 0))); };
-  return `<svg viewBox="0 14 500 198" style="height:150px;width:auto;max-width:100%">${out}${prog}${icons}${iprog}</svg>`;
+  return `<svg viewBox="0 14 500 198" style="height:110px;width:auto;max-width:100%">${out}${prog}${icons}${iprog}</svg>`;
 }
 const RV = {play:viewPlay, library:viewLibrary, seq:viewSeq, performer:viewPerformer, bank:viewBank, dial:viewDial};
 function renderRV() { $('in-rv').innerHTML = RV[v.rv](); }
@@ -242,43 +242,14 @@ $('in-xy').addEventListener('keydown', e => {
 });
 
 // ---------- input dots ----------
-function dotsSVG(keys, base, wheels) {
-  const S = 20, X0 = wheels ? 92 : 0, yW = 34, yB = 16;
-  let out = '';
-  if (wheels) {
-    const col = (x, tip, val, center) => {
-      let o = `<g><title>${tip}</title>`;
-      for (let i = 0; i < 5; i++) { const y = 37 - i * 6, lit = center ? i === Math.round(val * 4) : i < Math.round(val * 5); o += `<circle cx="${x}" cy="${y}" r="2" fill="${lit ? '#666' : '#fff'}" stroke="#999" stroke-width=".8"/>`; }
-      return o + '</g>';
-    };
-    out += col(22, 'Pitch wheel', s.modX, true) + col(32, 'Mod wheel', s.modY, false);
-  }
-  for (const k of keys) {
-    const ext = typeof k === 'object' ? k.ext : k, p = kpos(ext, base), cx = X0 + (p.x + (wheels ? 2.4 : 0)) * S, cy = p.blk ? yB : yW;
-    if (k === null || (wheels && typeof k !== 'object')) { out += `<circle cx="${f1(cx)}" cy="${cy}" r="5" fill="#fff" stroke="#bbb" stroke-width="1"/>`; continue; }
-    const held = s.down.has(ext), lat = s.ckeys.has(ext) && !held;
-    const status = v.rv === 'seq' && wheels && typeof k === 'object' && (k.id === s.cur || k.id === s.loop);
-    const on = typeof k === 'object' && k.id === 'latch' && s.latch;
-    out += `<g data-x="${ext}"><title>${E.nm(ext)}${typeof k === 'object' ? ' · ' + esc(k.label) : ''}</title><circle cx="${f1(cx)}" cy="${cy}" r="9" fill="transparent"/>` +
-      `<circle cx="${f1(cx)}" cy="${cy}" r="5" fill="${held ? '#111' : lat ? '#888' : on ? '#555' : '#fff'}" stroke="#111" stroke-width="1"/>` +
-      (status ? `<circle cx="${f1(cx)}" cy="${cy}" r="8.5" fill="none" stroke="#111" stroke-width="${k.id === s.cur ? 2 : 1}"${k.id === s.cur ? '' : ' stroke-dasharray="2 2"'}/>` : '') + '</g>';
-  }
-  return {out, w:X0 + (wheels ? 16.4 : 14) * S};
-}
 function renderDots() {
-  const lk = []; for (let m = 34; m < E.H_LO; m++) lk.push(E.BYEXT[m] || m);
-  const r = dotsSVG(lk, 36, true);
-  $('in-rdots').setAttribute('viewBox', `0 0 ${f1(r.w)} 44`); $('in-rdots').style.width = f1(r.w * 1.3) + 'px'; $('in-rdots').innerHTML = r.out;
-  const hk = []; for (let m = E.H_LO; m <= E.H_HI; m++) hk.push(m);
-  const h = dotsSVG(hk, E.H_LO, false);
-  $('in-hdots').setAttribute('viewBox', `0 0 ${f1(h.w)} 44`); $('in-hdots').style.width = f1(h.w * 1.3) + 'px'; $('in-hdots').innerHTML = h.out;
-  $('in-hdots').style.opacity = E.inst().pitched ? '' : '.35';
+  E.renderDots($('in-rdots'), $('in-hdots'), (k, cx, cy) => v.rv === 'seq' && (k.id === s.cur || k.id === s.loop) ? `<circle cx="${f1(cx)}" cy="${cy}" r="8.5" fill="none" stroke="#111" stroke-width="${k.id === s.cur ? 2 : 1}"${k.id === s.cur ? '' : ' stroke-dasharray="2 2"'}/>` : '');
 }
 
 // ---------- harmony views ----------
 const HW = 620;
 function pianoView(mode) {
-  const lo = 36, hi = 83, KW = (HW - 2) / 28, T = 18, KH = 96, snd = sounding(), c = E.chordAt(), pcs = c ? c.pcs : [];
+  const lo = 36, hi = 83, KW = (HW - 2) / 28, T = 14, KH = 66, snd = sounding(), c = E.chordAt(), pcs = c ? c.pcs : [];
   let wk = '', bk = '', mk = '', wi = 0;
   for (let m = lo; m <= hi; m++) {
     const blk = E.isBlack(m), act = snd.has(m), av = pcs.includes(E.pcOf(m));
@@ -311,7 +282,7 @@ function placeOnNeck(notes, open) {
   return best ? best.out : [];
 }
 function neckView(open, name) {
-  const N = open.length, F = 12, X0 = 40, FW = (HW - X0 - 12) / F, top = 16, sp = N > 4 ? 22 : 28, H = top + (N - 1) * sp + 34;
+  const N = open.length, F = 12, X0 = 40, FW = (HW - X0 - 12) / F, top = 10, sp = N > 4 ? 15 : 20, H = top + (N - 1) * sp + 26;
   const c = E.chordAt(), pcs = c ? c.pcs : [], snd = sounding();
   const y = si => top + (N - 1 - si) * sp, fx = f => f === 0 ? X0 - 16 : X0 + (f - .5) * FW;
   const pos = placeOnNeck([...snd].filter(n => n >= open[0] && n <= open[N - 1] + 12), open), sStr = new Set(pos.map(p => p.si));
@@ -321,15 +292,15 @@ function neckView(open, name) {
   for (let f = 1; f <= F; f++) out += `<line x1="${f1(X0 + f * FW)}" x2="${f1(X0 + f * FW)}" y1="${top}" y2="${top + (N - 1) * sp}" stroke="#111"/>`;
   out += `<line x1="${X0}" x2="${X0}" y1="${top - 1}" y2="${top + (N - 1) * sp + 1}" stroke="#111" stroke-width="5"/>`;
   open.forEach((o, si) => { out += `<line x1="${X0 - 26}" x2="${f1(X0 + F * FW)}" y1="${y(si)}" y2="${y(si)}" stroke="#111" stroke-width="${sStr.has(si) ? 3 : 1}"/><text x="4" y="${y(si) + 4}" font-size="10" fill="#555">${E.NN[E.pcOf(o)]}</text>`; });
-  open.forEach((o, si) => { for (let f = 0; f <= F; f++) if (pcs.includes(E.pcOf(o + f))) out += `<circle cx="${f1(fx(f))}" cy="${y(si)}" r="5" fill="${E.pcOf(o + f) === c.root ? '#bbb' : '#fff'}" stroke="#111"/>`; });
-  pos.forEach(p => out += `<circle cx="${f1(fx(p.f))}" cy="${y(p.si)}" r="9" fill="#111"/><text x="${f1(fx(p.f))}" y="${y(p.si) + 3.5}" text-anchor="middle" font-size="9" fill="#fff">${E.NN[E.pcOf(open[p.si] + p.f)]}</text>`);
+  open.forEach((o, si) => { for (let f = 0; f <= F; f++) if (pcs.includes(E.pcOf(o + f))) out += `<circle cx="${f1(fx(f))}" cy="${y(si)}" r="4" fill="${E.pcOf(o + f) === c.root ? '#bbb' : '#fff'}" stroke="#111"/>`; });
+  pos.forEach(p => out += `<circle cx="${f1(fx(p.f))}" cy="${y(p.si)}" r="7" fill="#111"/><text x="${f1(fx(p.f))}" y="${y(p.si) + 3}" text-anchor="middle" font-size="8" fill="#fff">${E.NN[E.pcOf(open[p.si] + p.f)]}</text>`);
   [3,5,7,9,12].forEach(f => out += `<text x="${f1(X0 + (f - .5) * FW)}" y="${top + (N - 1) * sp + 18}" text-anchor="middle" font-size="10" fill="#555">${f}</text>`);
   return `<svg viewBox="0 0 ${HW} ${H}">${out}</svg>`;
 }
 const LET = [0,0,1,1,2,3,3,4,4,5,5,6];
 const stepOf = m => Math.floor(m / 12) * 7 + LET[E.pcOf(m)];
 function scoreView() {
-  const H = 176, ym = 88, hs = 4.5, yy = st => ym - (st - 35) * hs, X0 = 118, BW = HW - X0 - 10;
+  const H = 128, ym = 64, hs = 3.4, yy = st => ym - (st - 35) * hs, X0 = 118, BW = HW - X0 - 10;
   const c = E.chordAt(), inf = E.info(), bar = Math.floor(Math.max(0, inf.step ?? 0) / 16);
   let out = '';
   for (const st of [37,39,41,43,45,25,27,29,31,33]) out += `<line x1="40" x2="${HW - 6}" y1="${f1(yy(st))}" y2="${f1(yy(st))}" stroke="#111"/>`;
@@ -353,7 +324,7 @@ function scoreView() {
   return `<svg viewBox="0 0 ${HW} ${H}">${out}</svg>`;
 }
 function rollView() {
-  const H = 150, lo = 36, hi = 83, X0 = 34, rh = (H - 8) / (hi - lo + 1), inf = E.info(), w0 = Math.floor(Math.max(0, inf.step ?? 0) / 32) * 32, cw = (HW - X0 - 4) / 32;
+  const H = 92, lo = 36, hi = 83, X0 = 34, rh = (H - 8) / (hi - lo + 1), inf = E.info(), w0 = Math.floor(Math.max(0, inf.step ?? 0) / 32) * 32, cw = (HW - X0 - 4) / 32;
   const c = E.chordAt(), pcs = c ? c.pcs : [], yOf = m => 4 + (hi - m) * rh;
   let out = '';
   for (let m = lo; m <= hi; m++) {
@@ -369,9 +340,9 @@ function rollView() {
 const PADS = [['kick','Kick'],['snare','Snare'],['clap','Clap'],['tom','Tom'],['hat','Hat'],['ohat','Open hat'],['crash','Crash'],['perc','Perc']];
 function padsView() {
   const age = drumAge(), pw = (HW - 30) / 4;
-  return `<svg viewBox="0 0 ${HW} 172">` + PADS.map(([id, lab], i) => {
-    const a = age[id], x = 2 + (i % 4) * (pw + 8), y = 2 + Math.floor(i / 4) * 84, hot = a != null && a < .14, warm = a != null && a < .4;
-    return `<rect x="${f1(x)}" y="${y}" width="${f1(pw)}" height="76" rx="6" fill="${hot ? '#111' : warm ? '#bbb' : '#fff'}" stroke="#111" stroke-width="1.5"/><text x="${f1(x + pw / 2)}" y="${y + 43}" text-anchor="middle" font-size="13" fill="${hot ? '#fff' : '#111'}">${lab}</text>`;
+  return `<svg viewBox="0 0 ${HW} 120">` + PADS.map(([id, lab], i) => {
+    const a = age[id], x = 2 + (i % 4) * (pw + 8), y = 2 + Math.floor(i / 4) * 58, hot = a != null && a < .14, warm = a != null && a < .4;
+    return `<rect x="${f1(x)}" y="${y}" width="${f1(pw)}" height="52" rx="6" fill="${hot ? '#111' : warm ? '#bbb' : '#fff'}" stroke="#111" stroke-width="1.5"/><text x="${f1(x + pw / 2)}" y="${y + 31}" text-anchor="middle" font-size="13" fill="${hot ? '#fff' : '#111'}">${lab}</text>`;
   }).join('') + '</svg>';
 }
 function hvMode() {

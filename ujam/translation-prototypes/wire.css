@@ -13,9 +13,12 @@ p{margin:0 0 8px;max-width:75ch}
 .tabs a.on{background:#111;color:#fff}
 .tabs span{border-style:dashed;color:var(--mid)}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #111;outline-offset:2px}
-.proto{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px}
-.plug{border:2px solid var(--ln);margin-top:16px;background:#fff;aspect-ratio:16/9;display:flex;flex-direction:column}
-.ptitle{padding:10px 14px 8px;font-size:16px;font-weight:600}
+.proto{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:flex-end;margin-top:16px}
+.fld input[type=number]{font:inherit;font-size:16px;font-weight:600;width:3.6em;min-height:0;height:24px;padding:0;border:0;border-bottom:1px solid #999;background:transparent}
+.plug{border:2px solid var(--ln);margin:48px 0 56px;background:#fff;aspect-ratio:16/9;display:flex;flex-direction:column}
+.ptitle{display:flex;align-items:center;gap:14px;padding:10px 14px 8px;font-size:16px;font-weight:600}
+.lights{display:inline-flex;gap:7px}
+.lights i{display:block;width:12px;height:12px;border-radius:50%;border:1.5px solid #111}
 .pspace{flex:1 1 auto;min-height:48px;margin:0 14px 14px;border:1px solid #999}
 .plug > :last-child{margin-top:0}
 .split{display:flex;border-top:1px solid var(--ln)}
@@ -29,9 +32,6 @@ select,input[type=number]{font:inherit;font-size:16px;border:1px solid var(--ln)
 input[type=number]{width:5.5em}
 label.chk{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
 input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:#111;margin:0}
-.readout{display:flex;align-items:center;gap:10px;border:1px solid var(--ln);padding:4px 10px;min-height:44px;flex:1 1 180px}
-.readout b{font-size:18px;font-weight:600;white-space:nowrap}
-.readout .sub{font-size:13px;color:var(--mid);white-space:nowrap}
 svg.kb{display:block;max-width:100%;height:auto;margin-top:auto;padding-top:6px;touch-action:none;user-select:none;-webkit-user-select:none}
 svg.kb.left{margin-left:auto}
 svg.kb.right{margin-right:auto}
@@ -44,8 +44,8 @@ fieldset label{display:inline-flex;align-items:center;gap:6px;min-height:36px;ma
 /* Instrumentalist */
 .mod{display:block;font-size:16px;font-weight:600;margin:0 0 6px}
 .rbody{display:flex;gap:12px;align-items:flex-start}
-.xy{flex:0 0 150px}
-.xy svg{display:block;width:150px;height:150px;touch-action:none;cursor:crosshair;border:0}
+.xy{flex:0 0 110px}
+.xy svg{display:block;width:110px;height:110px;touch-action:none;cursor:crosshair;border:0}
 .rview{flex:1 1 0}
 .rview svg,.hview svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .rview [data-x],.rview [data-bank],.rview [data-player],.rview [data-dial],.hview [data-x]{cursor:pointer}
@@ -55,15 +55,15 @@ svg.dots.right{margin-right:auto;margin-left:-12px}
 svg.dots [data-x]{cursor:pointer}
 @media(max-width:620px){.rbody{flex-direction:column}}
 /* Composer */
-.cflow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--ln)}
-.cflow .op{font-size:20px;color:var(--mid)}
 .hero{padding:12px 12px 0}
 .hero svg{display:block;width:100%;height:auto}
-.crow{padding:8px 12px;border-top:1px solid var(--lt);margin-top:10px}
-svg.cin{display:block;width:calc(100% - 24px);height:auto;margin:4px 12px 10px;touch-action:none;user-select:none;-webkit-user-select:none}
-svg.cin [data-x],svg.cin [data-wheel]{cursor:pointer}
-.cflow .readout .sub{white-space:normal}
-.hero{padding-top:4px}
+.crow{padding:4px 12px;margin:6px 0 0}
+.hero{padding-top:6px;border-top:1px solid var(--ln)}
+.dotrow{display:flex;padding:0 12px 10px}
+.dhalf{flex:1 1 0;display:flex;align-items:flex-end}
+.dhalf.l{justify-content:flex-end;border-right:1px dashed #999;padding-right:8px}
+.dhalf.r{padding-left:8px}
+.dotrow svg.dots{margin:0;padding-top:4px}
 /* Caption-over-value fields */
 .row.flds{gap:6px 32px;align-items:flex-end}
 .fld{display:flex;flex-direction:column;align-items:flex-start}
