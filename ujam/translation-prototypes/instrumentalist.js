@@ -108,7 +108,7 @@ function viewPlay() {
     const on = k.id === 'latch' && s.latch;
     const fill = dn ? '#888' : on ? '#111' : '#fff', ic = on ? '#fff' : '#111';
     let icon;
-    if (k.fn) icon = `<text x="${f1(cx)}" y="${f1(cy + 4)}" text-anchor="middle" font-size="10" fill="${ic}">Latch</text>`;
+    if (k.id === 'latch') icon = E.lock(cx, cy, 11, ic);
     else if (k.id === 'stop') icon = `<rect x="${f1(cx - 5)}" y="${f1(cy - 5)}" width="10" height="10" fill="#111"/>`;
     else if (play) icon = `<rect x="${f1(cx - 4.5)}" y="${f1(cy - 5)}" width="3" height="10" fill="#111"/><rect x="${f1(cx + 1.5)}" y="${f1(cy - 5)}" width="3" height="10" fill="#111"/>`;
     else icon = `<path d="M${f1(cx - 3.5)} ${f1(cy - 6)}L${f1(cx + 6)} ${f1(cy)}L${f1(cx - 3.5)} ${f1(cy + 6)}Z" fill="${sel ? '#111' : '#fff'}" stroke="#111" stroke-width="1.5"/>`;

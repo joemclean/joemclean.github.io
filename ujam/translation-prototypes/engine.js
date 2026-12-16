@@ -459,9 +459,16 @@ function dotsSVG(keys, base, wheels, mark) {
     const tip = typeof k === 'object' ? ' · ' + escH(k.label) : !inst().pitched && DRUM_KEYS[ext] ? ' · ' + DRUM_NAMES[DRUM_KEYS[ext]] : '';
     out += `<g data-x="${ext}"><title>${nm(ext)}${tip}</title><circle cx="${r1(cx)}" cy="${cy}" r="9" fill="transparent"/>` +
       `<circle cx="${r1(cx)}" cy="${cy}" r="5" fill="${held ? '#111' : lat ? '#888' : on ? '#555' : '#fff'}" stroke="#111" stroke-width="1"/>` +
+      (typeof k === 'object' && k.id === 'latch' ? lock(cx, cy, 4.2, held || on ? '#fff' : '#111') : '') +
       (mark && typeof k === 'object' ? mark(k, cx, cy) : '') + '</g>';
   }
   return {out, w:X0 + (wheels ? 16.4 : 14) * S};
+}
+// Lock glyph for the latch control, centred on (cx, cy); sz is the body width.
+function lock(cx, cy, sz, c) {
+  const q = n => r1(n), w = sz, h = sz * .72, by = cy - h / 2 + sz * .28, a = sz * .3;
+  return `<g pointer-events="none"><path d="M${q(cx - a)} ${q(by)}V${q(by - a * .5)}A${q(a)} ${q(a)} 0 0 1 ${q(cx + a)} ${q(by - a * .5)}V${q(by)}" fill="none" stroke="${c}" stroke-width="${q(sz * .15)}"/>` +
+    `<rect x="${q(cx - w / 2)}" y="${q(by)}" width="${q(w)}" height="${q(h)}" rx="${q(sz * .12)}" fill="${c}"/></g>`;
 }
 function renderDots(L, R, mark) {
   const lk = []; for (let m = 34; m < H_LO; m++) lk.push(BYEXT[m] || m);
@@ -497,5 +504,5 @@ try {
   }).catch(() => {});
 } catch (e) {}
 
-return {NN, nm, num, isBlack, pcOf, SLOTS, FN, BYID, BYEXT, INST, H_LO, H_HI, s, on, press, release, releaseAll, set, route, info, chordAt, KEYS, pattern, stepDur:sd, now, inst, plan, preview, bankSel, keySel, setKey, renderDots, DRUM_KEYS, DRUM_NAMES};
+return {NN, nm, num, isBlack, pcOf, SLOTS, FN, BYID, BYEXT, INST, H_LO, H_HI, s, on, press, release, releaseAll, set, route, info, chordAt, KEYS, pattern, stepDur:sd, now, inst, plan, preview, lock, bankSel, keySel, setKey, renderDots, DRUM_KEYS, DRUM_NAMES};
 })();

@@ -99,7 +99,7 @@ function labelPos(k, G) {
   return [G.x + G.w / 2, G.y + G.h / 2 + 4];
 }
 function label(k) {
-  if (k.id === 'latch') return 'Latch';
+  if (k.id === 'latch') return '';
   if (v.klabel === 'off') return '';
   return v.readout === 'on' ? (k.id === 'stop' ? 'Stop' : String(k.n)) : k.short;
 }
@@ -156,6 +156,7 @@ function renderPh() {
     const lab = v.form === 'dots' ? '' : label(k);
     const [lx, ly0] = labelPos(k, G), ly = ly0 - (v.radio === 'circle' && LED(k) ? 6 : 0), fs = Math.min(12, Math.max(9, G.w * .3));
     const text = lab ? `<text x="${f1(lx)}" y="${f1(ly)}" text-anchor="middle" font-size="${f1(fs)}" fill="${tc}" pointer-events="none">${esc(lab)}</text>` : '';
+    if (k.id === 'latch') extra += E.lock(cx, v.form === 'dots' ? G.y + G.h / 2 : ly0 - 4, v.form === 'dots' ? Math.min(10, G.w * .45) : 14, tc);
     keys += `<g data-x="${k.ext}"><title>${esc(k.label)} · ${E.nm(k.ext)}</title><path d="${G.d}" fill="${fill}" stroke="#111" stroke-width="${sw}"${dash}/>${extra}${text}</g>`;
     if (k.id === cur) keys += prog;
   }
