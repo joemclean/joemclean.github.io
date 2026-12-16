@@ -32,8 +32,8 @@ const FN = [
 const BYID = {}, BYEXT = {};
 [...SLOTS, ...FN].forEach(x => { BYID[x.id] = x; BYEXT[x.ext] = x; });
 const H_LO = num('C3'), H_HI = num('B4');
-// Drum instruments: the chord zone becomes a pad zone, laid out like General MIDI from C3.
-const DRUM_KEYS = {[num('C3')]:'kick', [num('D3')]:'snare', [num('D#3')]:'clap', [num('F#3')]:'hat', [num('A3')]:'tom', [num('A#3')]:'ohat', [num('C#4')]:'crash', [num('G#4')]:'perc'};
+// Drum instruments: the chord zone becomes a pad zone, one drum per key from C3 up.
+const DRUM_KEYS = {}; ['kick','snare','clap','hat','ohat','tom','crash','perc'].forEach((d, i) => DRUM_KEYS[num('C3') + i] = d);
 const DRUM_NAMES = {kick:'Kick', snare:'Snare', clap:'Clap', hat:'Hat', tom:'Tom', ohat:'Open hat', crash:'Crash', perc:'Perc'};
 
 // Internal layouts, read from the keyboard-zones page. Illustrative, not the real JSON.
@@ -330,6 +330,15 @@ function playStep(sl, k) {
   emit('step', {k, t, sl:sl.id, chord:(chordAt(k) || {}).name || null});
 }
 // What the engine will play from step k0 to k1 if nothing else is pressed.
+// What the current phrase would compose from its start, for showing a part while stopped.
+function preview(k0, k1) {
+  const out = {evs:[], steps:[]}, id = s.loop || 'v1', sl = BYID[id];
+  for (let k = k0; k < k1; k++) {
+    for (const e of compose(sl, k, k % (sl.len * 16))) { e.sl = id; out.evs.push(e); }
+    out.steps.push({k, sl:id, chord:(chordAt(k) || {}).name || null});
+  }
+  return out;
+}
 function plan(k0, k1) {
   const out = {evs:[], steps:[]};
   if (s.cur == null || s.grid == null) return out;
@@ -433,7 +442,7 @@ const r1 = n => Math.round(n * 10) / 10;
 const escH = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function dotPos(ext, base) { const r = ext - base, pc = pcOf(ext), o = Math.floor(r / 12), blk = isBlack(ext); return {blk, x:blk ? o * 7 + WI7[pc - 1] + 1 : o * 7 + WI7[pc] + .5}; }
 function dotsSVG(keys, base, wheels, mark) {
-  const S = 20, X0 = wheels ? 92 : 0, yW = 34, yB = 16;
+  const S = 20, X0 = 0, yW = 34, yB = 16;
   let out = '';
   if (wheels) {
     const col = (x, tip, val, center) => {
@@ -441,7 +450,7 @@ function dotsSVG(keys, base, wheels, mark) {
       for (let i = 0; i < 5; i++) { const y = 37 - i * 6, lit = center ? i === Math.round(val * 4) : i < Math.round(val * 5); o += `<circle cx="${x}" cy="${y}" r="2" fill="${lit ? '#666' : '#fff'}" stroke="#999" stroke-width=".8"/>`; }
       return o + '</g>';
     };
-    out += col(22, 'Pitch wheel', s.modX, true) + col(32, 'Mod wheel', s.modY, false);
+    out += col(6, 'Pitch wheel', s.modX, true) + col(14, 'Mod wheel', s.modY, false);
   }
   for (const k of keys) {
     const ext = typeof k === 'object' ? k.ext : k, p = dotPos(ext, base), cx = X0 + (p.x + (wheels ? 2.4 : 0)) * S, cy = p.blk ? yB : yW;
@@ -488,5 +497,5 @@ try {
   }).catch(() => {});
 } catch (e) {}
 
-return {NN, nm, num, isBlack, pcOf, SLOTS, FN, BYID, BYEXT, INST, H_LO, H_HI, s, on, press, release, releaseAll, set, route, info, chordAt, KEYS, pattern, stepDur:sd, now, inst, plan, bankSel, keySel, setKey, renderDots, DRUM_KEYS, DRUM_NAMES};
+return {NN, nm, num, isBlack, pcOf, SLOTS, FN, BYID, BYEXT, INST, H_LO, H_HI, s, on, press, release, releaseAll, set, route, info, chordAt, KEYS, pattern, stepDur:sd, now, inst, plan, preview, bankSel, keySel, setKey, renderDots, DRUM_KEYS, DRUM_NAMES};
 })();

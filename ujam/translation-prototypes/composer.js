@@ -35,7 +35,7 @@ root.innerHTML = `
 const $ = id => root.querySelector('#' + id);
 
 // ---------- what was played (history) ----------
-let hist = [], steps = new Map(), maxK = -1, lastInst = s.inst, frozen = null;
+let hist = [], steps = new Map(), maxK = -1, lastInst = s.inst;
 const reset = () => { hist = []; steps = new Map(); maxK = -1; };
 const seen = k => { if (k < maxK) reset(); maxK = Math.max(maxK, k); };
 const offPart = E.on('part', e => { seen(e.k); hist.push(e); if (hist.length > 600) hist = hist.filter(h => h.k >= maxK - 120); });
@@ -62,9 +62,8 @@ const accent = (cx, cy, col) => `<path d="M${f1(cx - 4)} ${f1(cy - 3)}L${f1(cx +
 // ---------- hero ----------
 function renderHero() {
   const I = E.inst(), K = kind(), i = E.info();
-  let stepF;
-  if (i.cur && !i.waiting) { stepF = i.step; frozen = stepF; } else stepF = frozen;
-  const live = i.cur && !i.waiting;
+  // Stopped: show the part the current phrase and chord would compose, from its first bar.
+  const live = !!(i.cur && !i.waiting), stepF = live ? i.step : null;
   const w0 = stepF == null ? 0 : v.time === 'scroll' ? stepF - 12 : Math.floor(stepF / N) * N;
   const X = k => G + (k - w0) * CW, inWin = (k, d = 1) => k + d >= w0 && k <= w0 + N;
   const lanes = v.art === 'both' || v.art === 'lanes' ? LANES[K] : [], marks = v.art === 'both' || v.art === 'marks';
@@ -72,10 +71,10 @@ function renderHero() {
   $('co-hero').setAttribute('viewBox', `0 0 ${HW} ${H}`);
 
   // collect events: played (history) and composed ahead (plan)
-  const pl = live && v.ahead === 'ghost' ? E.plan(Math.floor(stepF), Math.ceil(w0 + N + 1)) : {evs:[], steps:[]};
-  const evs = hist.filter(e => inWin(e.k, e.d || 1) && (v.ahead === 'ghost' || e.k <= stepF)).concat(pl.evs.filter(e => inWin(e.k, e.d || 1)));
-  const allSteps = new Map(steps); pl.steps.forEach(st => allSteps.set(st.k, st));
-  const fut = k => stepF == null || k > stepF;
+  const pl = !live ? E.preview(0, N + 1) : v.ahead === 'ghost' ? E.plan(Math.floor(stepF), Math.ceil(w0 + N + 1)) : {evs:[], steps:[]};
+  const evs = (live ? hist.filter(e => inWin(e.k, e.d || 1) && (v.ahead === 'ghost' || e.k <= stepF)) : []).concat(pl.evs.filter(e => inWin(e.k, e.d || 1)));
+  const allSteps = live ? new Map(steps) : new Map(); pl.steps.forEach(st => allSteps.set(st.k, st));
+  const fut = k => live && k > stepF;
 
   let bg = '', grid = '', ctx = '', labs = '', notes = '', mk = '', ln = '', ov = '';
   // background: played vs ahead
@@ -202,10 +201,6 @@ function renderHero() {
     if (xp >= G && xp <= HW - 8) ov += `<line x1="${f1(xp)}" x2="${f1(xp)}" y1="2" y2="${LT + lanes.length * LH}" stroke="#111" stroke-width="2"/>` +
 ''
   }
-  if (!live) {
-    const msg = i.waiting ? 'Waiting for a chord' : stepF == null ? 'Nothing composed yet' : 'Stopped', cy = NOTE_T + NOTE_H / 2;
-    ov += `<rect x="${HW / 2 - 110}" y="${cy - 20}" width="220" height="36" fill="#fff" stroke="#111"/>` + txt(HW / 2, cy + 3, msg, '#111', 13, ' font-weight="600"');
-  }
   $('co-hero').innerHTML = `<defs><clipPath id="co-clip"><rect x="${G}" y="0" width="${HW - 8 - G}" height="${H}"/></clipPath></defs>` +
     `<rect x="${G}" y="${NOTE_T}" width="${HW - 8 - G}" height="${NOTE_H}" fill="#fff" stroke="#111"/>` + bg + grid +
     `<g clip-path="url(#co-clip)">${ctx}${notes}${mk}${ln}</g>` + labs
@@ -255,7 +250,7 @@ const renderInput = () => E.renderDots($('co-rd'), $('co-hd'));
 // ---------- readouts ----------
 function renderHeader() { $('co-daw').checked = s.daw; $('co-latch').checked = s.latch; root.querySelectorAll('.hfld').forEach(el => el.hidden = !E.inst().pitched); }
 function render() {
-  if (s.inst !== lastInst) { lastInst = s.inst; reset(); frozen = null; }
+  if (s.inst !== lastInst) { lastInst = s.inst; reset(); }
   renderHeader(); renderInput(); renderHero();
 }
 

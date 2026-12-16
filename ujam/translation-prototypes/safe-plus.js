@@ -92,6 +92,7 @@ const selOf = k => k.kind === 'loop' ? s.loop : SHOT_KINDS.includes(k.kind) ? la
 const vt = () => { const T = v.readout === 'on' ? 34 : 10; return {T, VH:T + H + 30}; };
 let geo = {}, curG = null;
 
+const LED = k => v.form !== 'dots' && v.form !== 'bubble' && (k.kind === 'loop' || SHOT_KINDS.includes(k.kind));
 function labelPos(k, G) {
   if (v.form === 'keys' && k.row === 'w') return [G.x + G.w / 2, G.y + G.h / 2 + 9];
   if (v.form === 'keys') return [G.x + G.w / 2, G.y + G.h / 2 - 2];
@@ -148,11 +149,12 @@ function renderPh() {
     if (k.id === cur) { sw = 3; if (inf.waiting) dash = ' stroke-dasharray="5 4"'; }
     if (dn) { fill = '#666'; tc = '#fff'; }
     if (v.radio === 'circle' && (k.kind === 'loop' || SHOT_KINDS.includes(k.kind))) {
-      const y = v.form === 'dots' || v.form === 'bubble' ? G.y - 8 : v.form === 'keys' && k.row === 'w' ? G.y + 23 : G.y + 9;
+      // TR-808 style: the light sits at the bottom edge of every key, top row and bottom row alike.
+      const y = v.form === 'dots' || v.form === 'bubble' ? G.y - 8 : G.y + G.h - 9;
       extra += `<circle cx="${f1(cx)}" cy="${f1(y)}" r="4.5" fill="${isSel ? '#111' : '#fff'}" stroke="#111" stroke-width="1.5"/>`;
     }
     const lab = v.form === 'dots' ? '' : label(k);
-    const [lx, ly] = labelPos(k, G), fs = Math.min(12, Math.max(9, G.w * .3));
+    const [lx, ly0] = labelPos(k, G), ly = ly0 - (v.radio === 'circle' && LED(k) ? 6 : 0), fs = Math.min(12, Math.max(9, G.w * .3));
     const text = lab ? `<text x="${f1(lx)}" y="${f1(ly)}" text-anchor="middle" font-size="${f1(fs)}" fill="${tc}" pointer-events="none">${esc(lab)}</text>` : '';
     keys += `<g data-x="${k.ext}"><title>${esc(k.label)} · ${E.nm(k.ext)}</title><path d="${G.d}" fill="${fill}" stroke="#111" stroke-width="${sw}"${dash}/>${extra}${text}</g>`;
     if (k.id === cur) keys += prog;

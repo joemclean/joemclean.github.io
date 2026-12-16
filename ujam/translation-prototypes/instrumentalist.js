@@ -338,7 +338,7 @@ function rollView() {
   hvFrame = i => { const el = $('in-hp'); if (el && i.step != null) { const x = f1(X0 + (i.step - w0) * cw); el.setAttribute('x1', x); el.setAttribute('x2', x); } };
   return `<svg viewBox="0 0 ${HW} ${H}">${DEFS}${out}</svg>`;
 }
-const PADS = [['kick','Kick'],['snare','Snare'],['clap','Clap'],['tom','Tom'],['hat','Hat'],['ohat','Open hat'],['crash','Crash'],['perc','Perc']];
+const PADS = [['kick','Kick'],['snare','Snare'],['clap','Clap'],['hat','Hat'],['ohat','Open hat'],['tom','Tom'],['crash','Crash'],['perc','Perc']];
 function padsView() {
   const age = drumAge(), pw = (HW - 30) / 4;
   const keyOf = Object.fromEntries(Object.entries(E.DRUM_KEYS).map(([m, d]) => [d, +m]));
