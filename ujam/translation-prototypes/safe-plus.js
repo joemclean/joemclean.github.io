@@ -8,9 +8,10 @@ const VAR = [
  ['prog','What is playing (progress)',[['drain','Drain'],['pie','Pie on key'],['pieup','Pie above'],['outline','Outline'],['bar','Bar']]],
  ['toggle','Latch key (on / off)',[['switch','Switch'],['fill','Fill'],['power','Power icon'],['text','On / off']]],
  ['readout','Section labels',[['on','On'],['off','Off']]],
+ ['klabel','Key labels',[['on','On'],['off','Off']]],
  ['route','Internal keys under each key',[['off','Hidden'],['on','Shown']]]
 ];
-const DEF = {form:'rect', radio:'light', prog:'drain', toggle:'fill', readout:'on', route:'off'};
+const DEF = {form:'rect', radio:'light', prog:'drain', toggle:'fill', readout:'on', klabel:'on', route:'off'};
 let v = {...DEF};
 try { const saved = JSON.parse(localStorage.getItem('uj-safe-plus') || '{}'); for (const k in DEF) if (saved[k] && VAR.find(x => x[0] === k)[2].some(o => o[0] === saved[k])) v[k] = saved[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem('uj-safe-plus', JSON.stringify(v)); } catch (e) {} };
@@ -88,7 +89,7 @@ const FORM = {
 const RADIO_SECS = ['Verse', 'Chorus', 'Special'];
 const TOP_SECS = ['Intro', 'Fill', 'Breakdown'], BOT_SECS = ['Verse', 'Chorus', 'Special'];
 const DIM_STYLES = ['score', 'group', 'skewer', 'light', 'height'];
-const DEFS = `<defs><pattern id="sp-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#888" stroke-width="2"/></pattern><pattern id="sp-hatchw" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#444"/><line x1="0" y1="0" x2="0" y2="6" stroke="#bbb" stroke-width="2"/></pattern><pattern id="sp-xh" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><path d="M0 0L8 8M8 0L0 8" stroke="#ccc"/></pattern></defs>`;
+const DEFS = '';
 const vt = () => { const T = v.readout === 'on' ? 26 : 4; return {T, VH:T + H + 26 + (v.route === 'on' ? 30 : 0)}; };
 let geo = {}, curG = null;
 
@@ -100,6 +101,7 @@ function labelPos(k, G) {
 }
 function label(k) {
   if (k.id === 'latch') return v.toggle === 'text' ? (s.latch ? 'ON' : 'OFF') : v.toggle === 'power' || v.toggle === 'switch' ? '' : 'Latch';
+  if (v.klabel === 'off') return '';
   return v.readout === 'on' ? (k.id === 'stop' ? 'Stop' : String(k.n)) : k.short;
 }
 const bounds = list => { const gs = list.map(k => geo[k.id]); const x = Math.min(...gs.map(g => g.x)), y = Math.min(...gs.map(g => g.y));
@@ -121,24 +123,25 @@ function renderPh() {
   }
   for (const sec of RADIO_SECS) {
     const mem = LKEYS.filter(k => k.sec === sec), b = bounds(mem);
-    if (v.radio === 'group') back += `<rect x="${f1(b.x - 5)}" y="${f1(b.y - 5)}" width="${f1(b.w + 10)}" height="${f1(b.h + 10)}" fill="url(#sp-xh)" stroke="#111"/>`;
+    if (v.radio === 'group') back += `<rect x="${f1(b.x - 5)}" y="${f1(b.y - 5)}" width="${f1(b.w + 10)}" height="${f1(b.h + 10)}" fill="#ddd" stroke="#111"/>`;
     if (v.radio === 'skewer') { const y = f1(b.y + b.h / 2); back += `<line x1="${f1(b.x - 4)}" x2="${f1(b.x + b.w + 4)}" y1="${y}" y2="${y}" stroke="#111" stroke-width="2"/>`; }
     if (v.radio === 'score') { const y = T + H + 3; back += `<path d="M${f1(b.x + 2)} ${y - 4}V${y}H${f1(b.x + b.w - 2)}V${y - 4}" fill="none" stroke="#111" stroke-width="1.5"/>`; }
     if (v.radio === 'skewer2') {
       const cy = k => { const g = geo[k.id]; return g.y + g.h / 2; };
       top += `<line x1="${f1(b.x + 6)}" x2="${f1(b.x + b.w - 6)}" y1="${f1(cy(mem[0]))}" y2="${f1(cy(mem[0]))}" stroke="#111" stroke-width="1.5"/>`;
-      top += mem.map(k => { const g = geo[k.id], on = k.id === sel; return `<circle cx="${f1(g.x + g.w / 2)}" cy="${f1(cy(k))}" r="${on ? 8 : 4}" fill="${on ? '#fff' : 'url(#sp-hatch)'}" stroke="#111" stroke-width="${on ? 3 : 1}" pointer-events="none"/>`; }).join('');
+      top += mem.map(k => { const g = geo[k.id], on = k.id === sel; return `<circle cx="${f1(g.x + g.w / 2)}" cy="${f1(cy(k))}" r="${on ? 8 : 4}" fill="${on ? '#fff' : '#aaa'}" stroke="#111" stroke-width="${on ? 3 : 1}" pointer-events="none"/>`; }).join('');
     }
   }
-  for (const k of sortDraw(LKEYS)) {
+  const rank = k => (v.form === 'keys' && k.row === 'b' ? 2 : 0) + (k.id === sel || k.id === cur ? 1 : 0);
+  for (const k of [...LKEYS].sort((a, b) => rank(a) - rank(b))) {
     const G = geo[k.id], mem = k.kind === 'loop', isSel = mem && k.id === sel, dn = s.down.has(k.ext);
     const cx = G.x + G.w / 2, cy = G.y + G.h / 2;
     let fill = '#fff', sw = 1, tc = '#111', tf = '', extra = '', dash = '';
-    if (mem && sel && DIM_STYLES.includes(v.radio)) fill = isSel ? '#fff' : 'url(#sp-hatch)';
+    if (mem && sel && DIM_STYLES.includes(v.radio)) fill = isSel ? '#fff' : '#aaa';
     if (isSel) sw = 3;
     if (k.id === 'latch' && s.latch && v.toggle !== 'switch') { fill = '#111'; tc = '#fff'; }
     if (k.id === cur) { sw = 3; if (inf.waiting) dash = ' stroke-dasharray="5 4"'; }
-    if (dn) { fill = '#8a8a8a'; tc = '#fff'; }
+    if (dn) { fill = '#666'; tc = '#fff'; }
     if (v.radio === 'size' && mem && !isSel) tf = ` transform="translate(${f1(cx)} ${f1(cy)}) scale(.72) translate(${f1(-cx)} ${f1(-cy)})"`;
     if (v.radio === 'height' && isSel) tf = ' transform="translate(0 -10)"';
     if (v.radio === 'circle' && mem) { const y = v.form === 'dots' ? G.y - 8 : G.y + 9; extra += `<circle cx="${f1(cx)}" cy="${f1(y)}" r="4.5" fill="${isSel ? '#111' : '#fff'}" stroke="#111" stroke-width="1.5"/>`; }
@@ -164,15 +167,15 @@ function renderPh() {
     if (v.prog === 'bar') prog = `<rect x="${f1(G.x)}" y="${f1(G.y + G.h + 3)}" width="${f1(G.w)}" height="5" fill="#fff" stroke="#111" stroke-width=".75"/><rect id="sp-pp" x="${f1(G.x)}" y="${f1(G.y + G.h + 3)}" width="0" height="5" fill="#111"/>`;
   }
   fitSvg(ph, WX + LW, VH);
-  ph.innerHTML = DEFS + wheels(T) + `<g transform="translate(${WX} 0)">` + back + keys + prog + top + '</g>';
+  ph.innerHTML = DEFS + wheels() + `<g transform="translate(${WX} 0)">` + back + keys + prog + top + '</g>';
 }
-// Pitch and mod wheels, left of the latch key.
-const WX = 46, WH = 56;
-const wheelY = T => T + H - WH;
-function wheels(T) {
-  const y = wheelY(T);
+// Pitch and mod wheels, as tall as the keys beside them.
+const WX = 46;
+let WG = {y:0, h:56};
+function wheels() {
+  const b = bounds(LKEYS); WG = {y:b.y, h:b.h};
   return [['x', s.modX], ['y', s.modY]].map(([ax, val], j) => { const x = 4 + j * 20;
-    return `<g data-wheel="${ax}"><title>${ax === 'x' ? 'Pitch wheel' : 'Mod wheel'}</title><rect x="${x}" y="${y}" width="12" height="${WH}" rx="6" fill="#fff" stroke="#111"/><circle cx="${x + 6}" cy="${f1(y + 50 - val * 44)}" r="4.5" fill="#111"/></g>`; }).join('');
+    return `<g data-wheel="${ax}"><title>${ax === 'x' ? 'Pitch wheel' : 'Mod wheel'}</title><rect x="${x}" y="${f1(b.y)}" width="12" height="${f1(b.h)}" rx="6" fill="#fff" stroke="#111"/><circle cx="${x + 6}" cy="${f1(b.y + b.h - 6 - val * (b.h - 12))}" r="4.5" fill="#111"/></g>`; }).join('');
 }
 function routeText(k, m, T) {
   const yb = T + H + 26;
@@ -196,7 +199,7 @@ function renderHm() {
   let out = '';
   for (const k of sortDraw(RKEYS)) {
     const G = FORM[v.form](k, T), m = k.ext, held = s.held.has(m), lat = s.ckeys.has(m) && !held, pc = E.pcOf(m), blk = k.row === 'b';
-    const fill = held ? '#8a8a8a' : lat ? (blk ? 'url(#sp-hatchw)' : 'url(#sp-hatch)') : blk ? '#444' : '#fff';
+    const fill = held ? '#777' : lat ? '#aaa' : blk ? '#444' : '#fff';
     const [lx, ly] = labelPos(k, G), mark = pcs.includes(pc) ? (pc === cr ? 'root' : 'tone') : '';
     const mc = blk && !held ? '#fff' : '#111';
     const dot = mark ? `<circle cx="${f1(lx)}" cy="${f1(v.form === 'dots' ? G.y + G.h / 2 : ly - 4)}" r="${v.form === 'dots' ? 3.5 : 5}" fill="${mark === 'root' ? mc : 'none'}" stroke="${mc}" stroke-width="1.5" pointer-events="none"/>` : '';
@@ -225,7 +228,7 @@ function render() { renderPh(); renderHm(); renderActive(); syncControls(); }
 function pointerKeys(svg) {
   const ptr = new Map();
   const wheelAt = (e, ax) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse());
-    E.set(ax === 'x' ? 'modX' : 'modY', Math.max(0, Math.min(1, (wheelY(vt().T) + 50 - q.y) / 44))); };
+    E.set(ax === 'x' ? 'modX' : 'modY', Math.max(0, Math.min(1, (WG.y + WG.h - 6 - q.y) / (WG.h - 12)))); };
   svg.addEventListener('pointerdown', e => {
     const w = e.target.closest('[data-wheel]'), g = e.target.closest('[data-x]'); if (!w && !g) return;
     e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (_) {}

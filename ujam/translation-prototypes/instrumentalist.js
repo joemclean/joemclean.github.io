@@ -51,16 +51,28 @@ root.innerHTML = `
 </div>
 <div class="vars" id="in-vars">${VAR.map(([k, t, src, opts]) => `<fieldset><legend>${t}</legend>${opts.map(([val, lab]) => `<label><input type="radio" name="in-${k}" value="${val}"${v[k] === val ? ' checked' : ''}> ${lab}</label>`).join('')}</fieldset>`).join('')}</div>`;
 const $ = id => root.querySelector('#' + id);
-const DEFS = `<defs><pattern id="in-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#888" stroke-width="2"/></pattern><pattern id="in-hatchw" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#111"/><line x1="0" y1="0" x2="0" y2="6" stroke="#bbb" stroke-width="2"/></pattern></defs>`;
+const DEFS = '';
 
 // ---------- what the part is playing ----------
 const hist = [];
 const offPart = E.on('part', e => {
   if (e.fx) return;
-  hist.push({t0:e.t, t1:e.t + Math.max(.1, (e.d || 1) * E.stepDur() * .95), k:e.k, notes:e.notes || [], drum:e.drum, d:e.d || 1});
+  hist.push({t0:e.t, k:e.k, notes:e.notes || [], drum:e.drum, d:e.d || 1, ch:e.chord});
   if (hist.length > 300) hist.splice(0, hist.length - 300);
 });
-const sounding = () => { const n = E.now(), out = new Set(); for (const h of hist) if (h.t0 <= n && n < h.t1) h.notes.forEach(x => out.add(x)); return out; };
+// Notes struck under the current chord in the last bar. Updates on note-on only, so nothing blinks off between hits.
+const sounding = () => {
+  const n = E.now(), out = new Set(); let i = hist.length - 1;
+  if (!s.cur) return out;
+  while (i >= 0 && (hist[i].drum || hist[i].t0 > n)) i--;
+  if (i < 0) return out;
+  const ch = hist[i].ch, lim = hist[i].k - 16;
+  for (let j = i; j >= 0 && hist[j].k > lim; j--) { const h = hist[j]; if (h.drum) continue; if (h.ch !== ch) break; h.notes.forEach(x => out.add(x)); }
+  return out;
+};
+// The whole written part for steps k0..k1: what has been scheduled plus what the engine plans next.
+const partIn = (k0, k1) => [...hist.filter(h => !h.drum && h.k >= k0 && h.k < k1), ...E.plan(k0, k1).evs.filter(e => e.notes && !e.fx)];
+let hvFrame = () => {};
 const drumAge = () => { const n = E.now(), out = {}; for (const h of hist) if (h.drum && h.t0 <= n) out[h.drum] = n - h.t0; return out; };
 
 // ---------- rhythm views ----------
@@ -82,14 +94,15 @@ function glyphFor(sec, cx, cy, on) {
 }
 
 function viewPlay() {
-  const U = 36, X0 = 2.4 * U, cyB = 40, cyW = 76, r = .38 * U, H = 118, as = actSecs();
+  const U = 36, X0 = 2.4 * U, cyB = 46, cyW = 82, r = .38 * U, H = 126, as = actSecs();
   const pos = id => { const k = E.BYID[id]; if (id === 'latch') return [.5 * U, cyW]; const p = kpos(k.ext, 36); return [X0 + p.x * U, p.blk ? cyB : cyW]; };
   let out = '', pills = '', prog = '';
   for (const [sec, lane] of [['Intro',0],['Fill',0],['Breakdown',0],['Verse',1],['Chorus',1],['Special',1]]) {
     const xs = E.SLOTS.filter(k => k.sec === sec).map(k => pos(k.id)[0]);
-    pills += pill(Math.min(...xs) - r, lane ? cyW + r + 6 : 4, Math.max(...xs) - Math.min(...xs) + 2 * r, sec, as.has(sec));
+    pills += pill(Math.min(...xs) - r, lane ? cyW + r + 10 : 4, Math.max(...xs) - Math.min(...xs) + 2 * r, sec, as.has(sec));
   }
-  for (const k of [...E.FN, ...E.SLOTS]) {
+  const top = k => k.id === s.cur || k.id === s.loop ? 1 : 0;
+  for (const k of [...E.FN, ...E.SLOTS].sort((a, b) => top(a) - top(b))) {
     const [cx, cy] = pos(k.id), play = k.id === s.cur, sel = k.id === s.loop, dn = s.down.has(k.ext);
     const on = k.id === 'latch' && s.latch;
     const fill = dn ? '#888' : on ? '#111' : '#fff', ic = on ? '#fff' : '#111';
@@ -143,15 +156,15 @@ function viewSeq() {
   return `<svg viewBox="0 0 ${RW} ${f1(top + gh + 12)}">${out}</svg>`;
 }
 
-function figure(cx, cy, on) { const st = `fill="${on ? '#111' : '#fff'}" stroke="#111" stroke-width="2"`; return `<circle cx="${cx}" cy="${cy - 18}" r="11" ${st}/><path d="M${cx - 20} ${cy + 22}a20 20 0 0 1 40 0Z" ${st}/>`; }
+function figure(cx, cy, on) { const st = `fill="${on ? '#111' : '#fff'}" stroke="#111" stroke-width="2.4"`; return `<g transform="translate(${cx} ${cy}) scale(.72)"><circle cx="0" cy="-18" r="11" ${st}/><path d="M-20 22a20 20 0 0 1 40 0Z" ${st}/></g>`; }
 let player = 0;
 function viewPerformer() {
   let out = '', prog = '';
   const nb = E.inst().banks.length;
   if (player % nb !== s.bank) player = s.bank;
   for (let i = 0; i < 9; i++) {
-    const x = 4 + (i % 3) * 64, y = 2 + Math.floor(i / 3) * 68, on = player === i;
-    out += `<g data-player="${i}"><rect x="${x}" y="${y}" width="58" height="62" fill="#fff" stroke="#111" stroke-width="${on ? 3 : 1}"/>${figure(x + 29, y + 34, on)}</g>`;
+    const x = 8 + (i % 3) * 58, y = 14 + Math.floor(i / 3) * 58, on = player === i;
+    out += `<g data-player="${i}"><rect x="${x}" y="${y}" width="50" height="50" rx="6" fill="#fff" stroke="#111" stroke-width="${on ? 3 : 1}"/>${figure(x + 25, y + 27, on)}</g>`;
   }
   const colW = (RW - 200) / GROUPS.length;
   GROUPS.forEach((g, gi) => {
@@ -170,7 +183,8 @@ function viewPerformer() {
 function viewBank() {
   let out = '', prog = '';
   E.inst().banks.forEach((p, i) => { const on = s.bank === i; out += `<g data-bank="${i}"><rect x="0" y="${20 + i * 40}" width="130" height="34" fill="${on ? '#111' : '#fff'}" stroke="#111"/><text x="10" y="${42 + i * 40}" font-size="12" fill="${on ? '#fff' : '#111'}">${esc(p)}</text></g>`; });
-  GROUPS.forEach((g, gi) => {
+  const rows = GROUPS.filter(g => g.sec !== 'Stop').map(g => g.sec === 'Fill' ? {...g, ids:[...g.ids, 'stop']} : g);
+  rows.forEach((g, gi) => {
     const y = 20 + gi * 25;
     out += `<text x="150" y="${y + 14}" font-size="10">${g.sec === 'Breakdown' ? 'Break' : g.sec}</text>`;
     g.ids.forEach((id, j) => {
@@ -180,7 +194,7 @@ function viewBank() {
     });
   });
   rvFrame = i => { const el = $('in-pp'); if (el) el.setAttribute('width', f1(66 * (i.p || 0))); };
-  return `<svg viewBox="0 0 ${RW} ${20 + GROUPS.length * 25}">${out}${prog}</svg>`;
+  return `<svg viewBox="0 0 ${RW} ${20 + rows.length * 25}">${out}${prog}</svg>`;
 }
 
 const DIAL = {cx:96, cy:104, R:74, a0:-135, a1:135};
@@ -206,7 +220,7 @@ function viewDial() {
     if (play && !E.info().waiting) iprog = `<rect id="in-pq" x="${x}" y="${y + 56}" width="0" height="4" fill="#111"/>`;
   }));
   rvFrame = i => { ringFrame(LOOPS.includes(i.cur) ? i.p || 0 : 0); const q = $('in-pq'); if (q) q.setAttribute('width', f1(80 * (i.p || 0))); };
-  return `<svg viewBox="0 0 ${RW} 216">${out}${prog}${icons}${iprog}</svg>`;
+  return `<svg viewBox="0 14 500 198" style="height:150px;width:auto;max-width:100%">${out}${prog}${icons}${iprog}</svg>`;
 }
 const RV = {play:viewPlay, library:viewLibrary, seq:viewSeq, performer:viewPerformer, bank:viewBank, dial:viewDial};
 function renderRV() { $('in-rv').innerHTML = RV[v.rv](); }
@@ -270,8 +284,8 @@ function pianoView(mode) {
     const blk = E.isBlack(m), act = snd.has(m), av = pcs.includes(E.pcOf(m));
     const inp = s.down.has(m) && m >= E.H_LO, lat = s.ckeys.has(m) && !s.down.has(m);
     let fill;
-    if (mode === 'universal') fill = act ? '#fff' : av ? (blk ? 'url(#in-hatch)' : 'url(#in-hatch)') : (blk ? '#555' : '#c4c4c4');
-    else fill = act ? (blk ? '#999' : '#666') : av ? (blk ? 'url(#in-hatchw)' : 'url(#in-hatch)') : (blk ? '#111' : '#fff');
+    if (mode === 'universal') fill = act ? '#fff' : av ? '#999' : (blk ? '#555' : '#d4d4d4');
+    else fill = act ? '#555' : av ? '#aaa' : (blk ? '#111' : '#fff');
     const sw = act && mode === 'universal' ? 3 : 1, dx = m >= E.H_LO && m <= E.H_HI ? ` data-x="${m}"` : '';
     let x;
     if (!blk) { x = 1 + wi * KW; wk += `<g${dx}><title>${E.nm(m)}</title><rect x="${f1(x)}" y="${T}" width="${f1(KW)}" height="${KH}" fill="${fill}" stroke="#111" stroke-width="${sw}"/>${E.pcOf(m) === 0 ? `<text x="${f1(x + KW / 2)}" y="${T + KH - 6}" text-anchor="middle" font-size="9" fill="${act && mode !== 'universal' ? '#fff' : '#111'}" pointer-events="none">${E.nm(m)}</text>` : ''}</g>`; x += KW / 2; wi++; }
@@ -316,7 +330,7 @@ const LET = [0,0,1,1,2,3,3,4,4,5,5,6];
 const stepOf = m => Math.floor(m / 12) * 7 + LET[E.pcOf(m)];
 function scoreView() {
   const H = 176, ym = 88, hs = 4.5, yy = st => ym - (st - 35) * hs, X0 = 118, BW = HW - X0 - 10;
-  const c = E.chordAt(), inf = E.info(), step = inf.step ?? 0, bar = Math.floor(step / 16);
+  const c = E.chordAt(), inf = E.info(), bar = Math.floor(Math.max(0, inf.step ?? 0) / 16);
   let out = '';
   for (const st of [37,39,41,43,45,25,27,29,31,33]) out += `<line x1="40" x2="${HW - 6}" y1="${f1(yy(st))}" y2="${f1(yy(st))}" stroke="#111"/>`;
   out += `<line x1="40" x2="40" y1="${f1(yy(45))}" y2="${f1(yy(25))}" stroke="#111" stroke-width="2"/><line x1="${HW - 6}" x2="${HW - 6}" y1="${f1(yy(45))}" y2="${f1(yy(25))}" stroke="#111"/>`;
@@ -331,23 +345,25 @@ function scoreView() {
   };
   if (c) { const ch = []; let m = 60 + c.root; c.pcs.forEach(p => { while (E.pcOf(m) !== p) m++; ch.push(m); }); ch.forEach(m => out += head(72, m, false)); }
   out += `<line x1="${X0 - 12}" x2="${X0 - 12}" y1="${f1(yy(45))}" y2="${f1(yy(25))}" stroke="#111"/>`;
-  const n = E.now();
-  for (const h of hist) if (!h.drum && Math.floor(h.k / 16) === bar && h.t0 <= n) { const x = X0 + ((h.k % 16) + .5) * BW / 16; h.notes.forEach(m => out += head(x, m, true)); }
-  if (inf.cur && !inf.waiting) out += `<line x1="${f1(X0 + (step % 16) * BW / 16)}" x2="${f1(X0 + (step % 16) * BW / 16)}" y1="${f1(yy(47))}" y2="${f1(yy(23))}" stroke="#111" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  if (inf.cur && !inf.waiting) {
+    for (const h of partIn(bar * 16, bar * 16 + 16)) { const x = X0 + ((h.k % 16) + .5) * BW / 16; h.notes.forEach(m => out += head(x, m, true)); }
+    out += `<line id="in-hp" x1="0" x2="0" y1="${f1(yy(47))}" y2="${f1(yy(23))}" stroke="#111" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  }
+  hvFrame = i => { const el = $('in-hp'); if (el && i.step != null) { const x = f1(X0 + (i.step - bar * 16) * BW / 16); el.setAttribute('x1', x); el.setAttribute('x2', x); } };
   return `<svg viewBox="0 0 ${HW} ${H}">${out}</svg>`;
 }
 function rollView() {
-  const H = 150, lo = 36, hi = 83, X0 = 34, rh = (H - 8) / (hi - lo + 1), inf = E.info(), step = inf.step ?? 0, w0 = Math.floor(step / 32) * 32, cw = (HW - X0 - 4) / 32;
+  const H = 150, lo = 36, hi = 83, X0 = 34, rh = (H - 8) / (hi - lo + 1), inf = E.info(), w0 = Math.floor(Math.max(0, inf.step ?? 0) / 32) * 32, cw = (HW - X0 - 4) / 32;
   const c = E.chordAt(), pcs = c ? c.pcs : [], yOf = m => 4 + (hi - m) * rh;
   let out = '';
   for (let m = lo; m <= hi; m++) {
-    if (pcs.includes(E.pcOf(m))) out += `<rect x="${X0}" y="${f1(yOf(m))}" width="${f1(32 * cw)}" height="${f1(rh)}" fill="url(#in-hatch)"/>`;
+    if (pcs.includes(E.pcOf(m))) out += `<rect x="${X0}" y="${f1(yOf(m))}" width="${f1(32 * cw)}" height="${f1(rh)}" fill="#ddd"/>`;
     if (E.pcOf(m) === 0) out += `<text x="${X0 - 4}" y="${f1(yOf(m) + rh)}" text-anchor="end" font-size="9" fill="#555">${E.nm(m)}</text><line x1="${X0}" x2="${f1(X0 + 32 * cw)}" y1="${f1(yOf(m) + rh)}" y2="${f1(yOf(m) + rh)}" stroke="#ccc"/>`;
   }
   for (let i = 0; i <= 32; i += 4) out += `<line x1="${f1(X0 + i * cw)}" x2="${f1(X0 + i * cw)}" y1="4" y2="${f1(4 + (hi - lo + 1) * rh)}" stroke="#111" stroke-width="${i % 16 ? .4 : 1.5}"/>`;
-  const n = E.now();
-  for (const h of hist) if (!h.drum && h.k >= w0 && h.k < w0 + 32 && h.t0 <= n) h.notes.forEach(m => { if (m >= lo && m <= hi) out += `<rect x="${f1(X0 + (h.k - w0) * cw + .5)}" y="${f1(yOf(m))}" width="${f1(Math.max(1, h.d) * cw - 1)}" height="${f1(rh)}" fill="#111"/>`; });
-  if (inf.cur && !inf.waiting) out += `<line x1="${f1(X0 + (step - w0) * cw)}" x2="${f1(X0 + (step - w0) * cw)}" y1="2" y2="${f1(6 + (hi - lo + 1) * rh)}" stroke="#111" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  if (inf.cur && !inf.waiting) for (const h of partIn(w0, w0 + 32)) h.notes.forEach(m => { if (m >= lo && m <= hi) out += `<rect x="${f1(X0 + (h.k - w0) * cw + .5)}" y="${f1(yOf(m))}" width="${f1(Math.max(1, h.d) * cw - 2)}" height="${f1(rh)}" fill="#111"/>`; });
+  if (inf.cur && !inf.waiting) out += `<line id="in-hp" x1="0" x2="0" y1="2" y2="${f1(6 + (hi - lo + 1) * rh)}" stroke="#111" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  hvFrame = i => { const el = $('in-hp'); if (el && i.step != null) { const x = f1(X0 + (i.step - w0) * cw); el.setAttribute('x1', x); el.setAttribute('x2', x); } };
   return `<svg viewBox="0 0 ${HW} ${H}">${DEFS}${out}</svg>`;
 }
 const PADS = [['kick','Kick'],['snare','Snare'],['clap','Clap'],['tom','Tom'],['hat','Hat'],['ohat','Open hat'],['crash','Crash'],['perc','Perc']];
@@ -368,8 +384,8 @@ let hvSig = '';
 function renderHV(force) {
   const mode = hvMode(), inf = E.info(), snd = [...sounding()].join(','), ag = mode === 'pads' ? Object.entries(drumAge()).map(([k, a]) => k + (a < .14 ? 2 : a < .4 ? 1 : 0)).join() : '';
   const c = E.chordAt();
-  const sig = [mode, snd, ag, c ? c.name : '', [...s.down].join(), [...s.ckeys].join(), (mode === 'score' || mode === 'roll') ? Math.floor(inf.step ?? -1) : ''].join('|');
-  if (!force && sig === hvSig) return; hvSig = sig;
+  const sig = [mode, snd, ag, c ? c.name : '', [...s.down].join(), [...s.ckeys].join(), mode === 'score' ? Math.floor((inf.step ?? -16) / 16) : mode === 'roll' ? Math.floor((inf.step ?? -32) / 32) : '', inf.cur, !!inf.waiting, s.next, s.modY > .25, s.modY > .7].join('|');
+  if (!force && sig === hvSig) return; hvSig = sig; hvFrame = () => {};
   $('in-hv').innerHTML = mode === 'pads' ? padsView() : mode === 'guitar' ? neckView([40,45,50,55,59,64], 'Guitar, standard tuning') : mode === 'bass' ? neckView([28,33,38,43], 'Bass, four strings') : mode === 'score' ? scoreView() : mode === 'roll' ? rollView() : pianoView(mode);
 }
 
@@ -414,7 +430,8 @@ const loop = () => {
   const i = E.info();
   renderActive(i);
   if (i.cur !== lastCur || !!i.waiting !== lastWait) { lastCur = i.cur; lastWait = !!i.waiting; renderRV(); renderDots(); }
-  rvFrame(i); renderHV(false);
+  if (!i.cur && hist.length) hist.length = 0;
+  rvFrame(i); renderHV(false); hvFrame(i);
   raf = requestAnimationFrame(loop);
 };
 render(); raf = requestAnimationFrame(loop);
